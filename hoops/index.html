@@ -73,7 +73,6 @@ footer{padding:24px var(--pad) 34px;color:var(--dim);font-size:13px;text-align:c
 </header>
 <nav role="tablist" aria-label="Sections">
   <button role="tab" data-tab="gameday" aria-selected="true">Game day</button>
-  <button role="tab" data-tab="gameplan" aria-selected="false">Game plan</button>
   <button role="tab" data-tab="offense" aria-selected="false">Offense</button>
   <button role="tab" data-tab="defense" aria-selected="false">Defense</button>
   <button role="tab" data-tab="court" aria-selected="false">Learn</button>
@@ -298,22 +297,6 @@ const PLAYS=[
    {t:'5 rolls',say:'Still nothing? 4 clears out to the corner, 3 moves up to the wing, 2 moves up to the slot. 5 leaves the elbow and rolls straight to the basket with hands up. 1 passes to 5 for the layup.',
     ball:'5',path:{4:[[150,72]]},us:{5:[262,100],4:[28,62],3:[60,215],2:[160,280]}}
   ]},
- {id:'wheelx',name:'Cross',tag:'any defense',role:'off',idea:'2 and 3 start down in the corner. 3 cuts across off 4’s screen, then 2 comes up off 5’s screen to the post by the ball. Nothing there? Back to the top, then 1 cuts off 4 and 3 comes up off 5.',
-  us:{1:[300,420],2:[70,24],3:[26,118],4:[146,76],5:[172,196]},ball:'1',them:{},
-  steps:[
-   {t:'Set up',say:'1 has the ball. 2 and 3 both start down in the left corner, 2 on the baseline and 3 just above. 4 on the left post. 5 on the left elbow. (Tap Flip to run it to the other side.)'},
-   {t:'Dribble to the wing',say:'1 dribbles down the right side to the wing, out on the 3-point line.',dribble:['1'],us:{1:[420,250]}},
-   {t:'3 cuts off 4',say:'4 sets a screen on the post. 3 drops down and cuts across the baseline, close past 4, to the post on the other side, by the ball.',
-    screen:['4'],face:{4:[80,30]},path:{3:[[60,45],[130,28],[250,30]]},us:{3:[354,76]}},
-   {t:'2 comes up off 5',say:'5 stays on the elbow and sets a screen. 2 runs up from the baseline, close past 5’s shoulder, and up to the top of the key. Open? 1 passes to 2.',
-    screen:['5'],face:{5:[60,130]},path:{2:[[85,110],[95,175],[150,222],[212,252]]},us:{2:[250,335]}},
-   {t:'Back to the top',say:'1 looks at 3 on the post first. Not open? 1 passes back out to 2 at the top of the key.',ball:'2'},
-   {t:'1 cuts off 4',say:'Right after the pass, 4 runs across the lane to set a screen near the baseline. 1 drops down off the wing, runs right off 4’s screen and across the baseline to the other post.',
-    screen:['4'],us:{4:[398,96,280,110],1:[146,76]},path:{1:[[448,170],[450,82],[340,36],[220,38]]}},
-   {t:'3 comes up off 5',say:'5 slides over to the elbow on this side and screens. 3 comes up off 5 and out to the wing 1 left.',
-    screen:['5'],us:{5:[328,196],3:[420,250]},path:{3:[[345,150],[385,215]]}},
-   {t:'Pass',say:'2 looks at 1 on the post first, then 3 on the wing. Keep it going!',ball:'1'}
-  ]},
  {id:'screen',name:'Motion',tag:'vs one-on-one',role:'off',idea:'Wings start low and pop out off the posts’ screens. When the ball goes to a wing, 1 screens away and the close post screens across for the far post.',
   us:{1:[250,340],2:[292,64],3:[208,64],4:[150,88],5:[350,88]},ball:'1',them:{},
   steps:[
@@ -330,6 +313,24 @@ const PLAYS=[
     ball:'1',screen:['3','5'],us:{3:[360,272],5:[290,100]}},
    {t:'Use the screens',say:'2 runs off 3’s screen up to the top. 4 runs off 5’s screen across to the block near the ball. Keep going: pass, screen away, repeat!',
     path:{2:[[440,320],[350,345]],4:[[325,50],[238,52]]},us:{2:[250,340],4:[150,88]}}
+  ]},
+ {id:'wheelx',name:'Cross',tag:'any defense',role:'off',idea:'2 and 3 start down in the corner. 3 cuts across off 4’s screen, then 2 comes up off 5’s screen to the post by the ball. Nothing there? Back to the top and run it the other way.',
+  us:{1:[300,420],2:[70,24],3:[26,118],4:[146,76],5:[172,196]},ball:'1',them:{},
+  steps:[
+   {t:'Set up',say:'1 has the ball. 2 and 3 both start down in the left corner, 2 on the baseline and 3 just above. 4 on the left post. 5 on the left elbow. (Tap Flip to run it to the other side.)'},
+   {t:'Dribble to the wing',say:'1 dribbles down the right side to the wing, out on the 3-point line.',dribble:['1'],us:{1:[420,250]}},
+   {t:'3 cuts off 4',say:'4 sets a screen on the post. 3 drops down and cuts across the baseline, close past 4, to the post on the other side, by the ball.',
+    screen:['4'],face:{4:[80,30]},path:{3:[[60,45],[130,28],[250,30]]},us:{3:[354,76]}},
+   {t:'2 comes up off 5',say:'5 stays on the elbow and sets a screen. 2 runs up from the baseline, close past 5’s shoulder, and up to the top of the key. Open? 1 passes to 2.',
+    screen:['5'],face:{5:[60,130]},path:{2:[[85,110],[95,175],[150,222],[212,252]]},us:{2:[250,335]}},
+   {t:'Back to the top',say:'1 looks at 3 on the post first. Not open? 1 passes back out to 2 at the top of the key.',ball:'2'},
+   {t:'Clear and shift',say:'All at once: 3 clears out a little toward the corner. 4 runs across the lane to set a screen. 5 slides over to the other elbow. 2 dribbles over to the other wing.',
+    screen:['4'],dribble:['2'],us:{3:[432,44],4:[345,98,250,112],5:[328,196],2:[80,250]}},
+   {t:'1 cuts across',say:'1 drops off the wing and cuts between 3 and 4, then across the baseline to the other post.',
+    screen:['4'],face:{4:[400,150]},us:{1:[146,76]},path:{1:[[408,140],[384,72],[300,44]]}},
+   {t:'3 cuts up off 5',say:'5 sets a screen on the elbow. 3 cuts up out of the corner, close past 5, to the top of the key.',
+    screen:['5'],face:{5:[432,44]},us:{3:[250,335]},path:{3:[[446,150],[396,236],[318,300]]}},
+   {t:'Pass',say:'2 looks at 1 on the post first, then 3 at the top. Keep it going!',ball:'1'}
   ]},
  {id:'box',name:'Box',tag:'baseline inbound',kind:'inb',role:'off',idea:'Four kids on the corners of the lane. The low kids screen up for the high kids, who cut to the basket. Then the screeners pop out.',
   us:{2:[365,-20],4:[150,88],5:[350,88],1:[172,196],3:[328,196]},ball:'2',them:{},
@@ -354,6 +355,20 @@ const PLAYS=[
    {t:'Inbound',say:'2 looks at 1 on the far post first, then 3 on the near post, then 4 in the corner and 5 on the wing. Here 1 is open for the layup.',ball:'1'},
    {t:'Step in',say:'After the pass, 2 steps in to the top of the key so we have five on the court.',us:{2:[250,330]}}
   ]},
+ {id:'shell',name:'Man',tag:'defense',role:'def',idea:'Guard your player, but help your friends. On the ball: arm\u2019s length. One pass away: deny. Posts: always between your player and the hoop. Far from the ball: help in the paint.',
+  us:{1:[250,326],2:[410,228],3:[90,228],5:[336,97],4:[164,97]},
+  them:{a:[250,372],b:[448,248],c:[52,248],d:[372,118],e:[128,118]},ball:'a',
+  steps:[
+   {t:"Find your player",say:"Everybody has one player. 1 guards the point, 2 and 3 guard the wings, 4 and 5 guard the posts. 1 is on the ball: arm\u2019s length away, between your player and the basket. Wings deny: hand in the passing lane. Posts: always stay between your player and the hoop."},
+   {t:"Pass to the wing",say:"Everyone jumps to the ball while it\u2019s in the air. 2 is on the ball. 1 is one pass away: deny the pass back. Their ball-side post pops out to the corner. 5 follows, staying between the post and the hoop. 3 sinks into the lane to help. The far post stays put, and 4 stays between them and the hoop.",ball:'b',them:{d:[456,78]},us:{2:[415,212],1:[294,336],5:[416,76],3:[205,160],4:[174,102]}},
+   {t:"Ball to the corner",say:"Ball goes to the corner. 5 is on the ball. 2 denies the pass back to the wing. 4 gets to the middle of the paint to help. 3 and 1 sink toward the ball.",ball:'d',us:{5:[418,96],2:[424,200],4:[250,118],3:[212,170],1:[300,292]}},
+   {t:"Back to the wing",say:"Ball comes back out to the wing. 2 is on the ball again, 5 stays between the post and the hoop, 4 goes back to their post.",ball:'b',us:{2:[415,212],1:[294,336],5:[416,76],3:[205,160],4:[174,102]}},
+   {t:"Back to the point",say:"Ball goes back out and the post steps back in. 1 is on the ball again. Wings deny, posts stay between their player and the hoop.",ball:'a',them:{d:[372,118],e:[128,118]},us:{1:[250,326],2:[410,228],3:[90,228],5:[336,97],4:[164,97]}},
+   {t:"Pass to the other wing",say:"Same thing the other way. 3 is on the ball, 1 denies. Their ball-side post pops out to the corner and 4 follows, staying between the post and the hoop. 2 sinks to help. 5 stays between the far post and the hoop.",ball:'c',them:{e:[44,78]},us:{3:[85,212],1:[206,336],4:[84,76],2:[295,160],5:[326,102]}},
+   {t:"Ball to the other corner",say:"Ball goes to the corner. 4 is on the ball. 3 denies the pass back to the wing. 5 gets to the middle of the paint to help. 2 and 1 sink toward the ball.",ball:'e',us:{4:[82,96],3:[76,200],5:[250,118],2:[288,170],1:[200,292]}},
+   {t:"Back to the wing",say:"Ball comes back out. 3 on the ball, 4 between the post and the hoop, 5 back to their post.",ball:'c',us:{3:[85,212],1:[206,336],4:[84,76],2:[295,160],5:[326,102]}},
+   {t:"Back to the point",say:"Ball comes back out and the post steps back in. Everybody jumps back. Ball moves, everybody moves!",ball:'a',them:{d:[372,118],e:[128,118]},us:{1:[250,326],2:[410,228],3:[90,228],5:[336,97],4:[164,97]}}
+  ]},
  {id:'zoned',name:'2-3 Zone Defense',tag:'defense',role:'def',idea:"Guard a space, not a person. When the ball moves, everyone moves.",
   us:{1:[190,255],2:[310,255],3:[110,115],4:[390,115],5:[250,90]},
   them:{a:[250,360],b:[425,240],c:[75,240],d:[455,55],e:[45,55]},ball:'a',
@@ -367,19 +382,19 @@ const PLAYS=[
    {t:"Ball to the other corner",say:"3 runs out to the corner. 5 slides over to guard the block. 1 drops down between the ball and the wing. 2 stays in the middle. 4 guards the far block.",ball:'e',us:{3:[70,82],5:[170,96],4:[295,95],1:[135,185],2:[245,215]}},
    {t:"Back to the top",say:"Ball goes back to the top. Everybody sprints home. Hands up!",ball:'a',us:{1:[190,255],2:[310,255],3:[110,115],4:[390,115],5:[250,90]}}
   ]},
- {id:'box1',name:'Box-and-1',tag:'defense',role:'def',idea:"Four kids play a box zone. 1 guards their best player everywhere he goes.",
-  us:{2:[182,240],3:[318,240],4:[155,98],5:[345,98],1:[392,228]},
+ {id:'box1',name:'Box-and-1',tag:'defense',role:'def',idea:'Four kids play a box zone. 1 guards their point guard everywhere they go.',
+  us:{2:[182,240],3:[318,240],4:[155,98],5:[345,98],1:[250,318]},
   them:{a:[250,360],b:[425,240],c:[75,240],d:[455,55],e:[45,55]},ball:'a',
   steps:[
-   {t:"Make the box",say:"2 and 3 in front at the top of the lane, 4 and 5 in back on the blocks. 1 finds their best player (here on the right wing) and stays between them and the ball."},
-   {t:"Ball to the far wing",say:"The box slides like a zone: 2 runs out to the ball, 3 drops to the middle, 4 slides toward the corner, 5 slides to the middle. 1 stays glued to their star, hand in the passing lane.",ball:'c',us:{2:[112,235],3:[235,212],4:[98,112],5:[255,92],1:[388,215]}},
-   {t:"Ball to the far corner",say:"4 runs out to the corner. 2 drops down to help. 5 slides to the ball-side block, 3 stays in the middle. 1 still guards only their star.",ball:'e',us:{4:[70,82],2:[130,178],5:[178,96],3:[250,205],1:[386,212]}},
-   {t:"Back to the top",say:"Ball goes back to the top. The box runs back home. 1 stays between their star and the ball.",ball:'a',us:{2:[182,240],3:[318,240],4:[155,98],5:[345,98],1:[392,228]}},
-   {t:"Ball to the near corner",say:"The ball skips past their star to the corner. 5 runs out to the corner, 3 drops down to help, 4 and 2 slide over. 1 stays on their star.",ball:'d',us:{5:[428,84],3:[360,178],4:[255,96],2:[245,215],1:[398,214]}},
-   {t:"Star catches it",say:"Their star gets the ball. 1 guards them tight, hands up. 3 and 5 slide over to help so the star can\u2019t drive.",ball:'b',us:{1:[395,214],3:[338,212],5:[332,112],4:[240,96],2:[240,230]}},
-   {t:"Back to the top",say:"Ball goes back to the top. The box runs home. 1 stays glued to their star.",ball:'a',us:{2:[182,240],3:[318,240],4:[155,98],5:[345,98],1:[392,228]}},
-   {t:"Star cuts",say:"Their star cuts to the basket. 1 follows chest to chest the whole way. The box does not chase, it stays put.",us:{1:[340,142],5:[290,92]},them:{b:[345,100]}},
-   {t:"Stay home",say:"The ball is still at the top. The box stays home, and 1 stays between their star and the ball, wherever the star goes."}
+   {t:"Make the box",say:"2 and 3 in front at the top of the lane, 4 and 5 in back on the blocks. 1 guards their point guard, arm\u2019s length, between them and the basket."},
+   {t:"Pass and move",say:"Their point guard passes to the wing and moves away. The box slides to the ball like a zone. 1 follows the point guard, staying between them and the ball.",ball:'c',us:{2:[112,235],3:[235,212],4:[98,112],5:[255,92],1:[338,300]},them:{a:[362,332,330,368]}},
+   {t:"Point guard cuts",say:"The point guard cuts through the lane. 1 follows chest to chest, the whole way. The box stays put and does not chase.",us:{1:[195,150,300,215]},them:{a:[162,128,285,190]}},
+   {t:"Pops back out",say:"The point guard pops back out to the top and gets the ball back. 1 is right there, arm\u2019s length away. The box runs back home.",ball:'a',us:{2:[182,240],3:[318,240],4:[155,98],5:[345,98],1:[250,318,195,240]},them:{a:[250,360,170,262]}},
+   {t:'Pass and move again',say:'The point guard passes to the other wing and slides over to the other side. The box slides to the ball. 1 follows, staying between the point guard and the ball.',ball:'b',us:{3:[388,235],2:[265,212],5:[402,112],4:[245,92],1:[168,300]},them:{a:[140,332,170,370]}},
+   {t:'Ball to the corner',say:'Ball goes to the corner. 5 runs out to it, 3 drops down to help, 4 and 2 slide over. 1 stays with the point guard, one step toward the ball.',ball:'d',us:{5:[428,84],3:[360,178],4:[255,96],2:[245,215],1:[178,292]}},
+   {t:'Point guard flashes',say:'The point guard flashes to the elbow to get open. 1 gets there first, on the ball side, hand in the passing lane. The box does not chase.',us:{1:[206,200,195,258]},them:{a:[164,200,150,272]}},
+   {t:'Back to the wing',say:'Ball comes out of the corner to the wing. The box slides back. The point guard pops out to the top, and 1 follows.',ball:'b',us:{3:[388,235],2:[265,212],5:[402,112],4:[245,92],1:[250,322,215,265]},them:{a:[250,362,180,290]}},
+   {t:'Back to the point guard',say:'The point guard catches it at the top. 1 is right there, arm\u2019s length. The box runs home. Repeat: 1 guards the point guard everywhere, the box guards the space.',ball:'a',us:{2:[182,240],3:[318,240],4:[155,98],5:[345,98]}}
   ]},
  {id:'z131',name:'1-3-1 Zone',tag:'defense',role:'def',idea:"One at the top, three across the middle, one under the basket. Everyone slides with the ball.",
   us:{1:[250,295],2:[110,165],5:[250,150],3:[390,165],4:[250,86]},
@@ -439,7 +454,7 @@ function autoRotate(){
 
 /* ---------- court drawing ---------- */
 const COURT=`<rect y="-40" width="500" height="40" fill="#3A4A6E"/><text x="12" y="-14" font-family="Archivo,sans-serif" font-weight="700" font-size="13" fill="#C9C3B4">OUT OF BOUNDS</text><rect width="500" height="470" fill="#E2B97A"/><rect x="170" y="0" width="160" height="190" fill="#D9A862"/>
-<g fill="none" stroke="#7A4A1C" stroke-width="3"><rect x="1.5" y="1.5" width="497" height="467"/><rect x="170" y="0" width="160" height="190"/><circle cx="250" cy="190" r="60"/>
+<g fill="none" stroke="#7A4A1C" stroke-width="3"><rect x="1.5" y="1.5" width="497" height="467"/><rect x="170" y="0" width="160" height="190"/><circle cx="250" cy="190" r="80"/>
 <path d="M40 0 L40 118 A220 220 0 0 0 460 118 L460 0"/><path d="M190 470 A60 60 0 0 1 310 470"/><line x1="215" y1="38" x2="285" y2="38" stroke-width="5"/></g>
 <rect x="158" y="68" width="12" height="14" fill="#7A4A1C"/><rect x="330" y="68" width="12" height="14" fill="#7A4A1C"/>
 <circle cx="250" cy="52" r="10" fill="none" stroke="#D9480F" stroke-width="3.5"/>`;
@@ -563,12 +578,7 @@ function renderGD(){
   const nx=S.shifts[S.cur+1];let sub='';
   if(nx){const nOn=Object.values(nx);const inn=nOn.filter(x=>!on.includes(x)).map(pname),out=on.filter(x=>!nOn.includes(x)).map(pname);
     sub=inn.length?`<p class="subline">Next shift (${esc(label(S.cur+1))}): <b class="in">in ${esc(inn.join(', '))}</b> · <b>out ${esc(out.join(', '))}</b></p>`:`<p class="subline">Next shift: same five stay on.</p>`}
-  $('gd').innerHTML=`<div class="shbar" role="group" aria-label="Shifts">${Array.from({length:n},(_,i)=>`<button type="button" data-sh="${i}" aria-pressed="${i===S.cur}">${esc(label(i))}</button>`).join('')}</div>
-  <div class="card"><h3>On the court · ${esc(label(S.cur))}</h3>
-  <div class="lineup">${[1,2,3,4,5].map(k=>{const nm=pname(sh[k]);return`<div class="pos"><span class="pb">${k}</span><div>${nm?`<b>${esc(nm)}</b>`:'<b class="unset">Not set</b>'}<small>${POS[k]}</small></div></div>`}).join('')}</div>
-  <div class="bench"><span class="lab">Bench</span>${bench.length?bench.map(p=>`<span class="chip">${esc(p.name)}</span>`).join(''):'<span class="chip ok">Nobody</span>'}</div>
-  ${sub}
-  ${S.cur<n-1?`<button type="button" class="btn gold wide" id="nextSh" style="margin-top:12px">Next shift → ${esc(label(S.cur+1))}</button>`:''}</div>
+  $('gd').innerHTML=`<p class="lede" style="margin-top:4px">Tap a play to run it full screen.</p>
   ${[['Offense',allPlays().filter(p=>p.role!=='def'&&p.kind!=='inb')],['Inbounds',allPlays().filter(p=>p.kind==='inb')],['Defense',allPlays().filter(p=>p.role==='def')]].filter(g=>g[1].length).map(([g,l])=>`<h3 class="callhead">${g}</h3>
   <div class="pgrid">${l.map(p=>`<button type="button" data-play="${p.id}" class="${p.role==='def'?'def':''}">${esc(p.name)}<span>${esc(p.tag)}</span></button>`).join('')}</div>`).join('')}
   `;
@@ -848,7 +858,7 @@ $('quizBtn').onclick=()=>{if(quiz){quiz=null;$('burst').hidden=true}else{quiz={r
 /* ---------- tabs ---------- */
 const R={gameday:renderGD,gameplan:renderPlan,offense:renderBook,defense:renderBook,court:renderCourt};
 const PANEL={offense:'playbook',defense:'playbook'};
-function go(tab){if(!R[tab])tab='gameday';S.tab=tab;save();
+function go(tab){if(!R[tab]||tab==='gameplan')tab='gameday';S.tab=tab;save();
   document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===tab));
   if(PANEL[tab]&&E&&E.play.role!==(tab==='defense'?'def':'off')&&!E.id&&E.play.steps.length<2)E=null;
   document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('on',p.id===(PANEL[tab]||tab)));R[tab]()}
