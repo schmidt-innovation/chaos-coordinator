@@ -126,7 +126,7 @@ footer{padding:24px var(--pad) 34px;color:var(--dim);font-size:13px;text-align:c
   <div class="card">
     <h3>Roster</h3>
     <p>First names are enough. They show up on the play diagrams. "Best spot" helps auto-rotate put kids where they're comfortable.</p>
-    <p class="sample" id="sampleNote" hidden>These are sample names. Type over them with your team.</p>
+    <p class="sample" id="sampleNote" hidden>Players are numbered 1 to 8. Type names over the numbers if you want them.</p>
     <div id="roster"></div>
     <button type="button" class="btn wide" id="addP">+ Add a player</button>
   </div>
@@ -398,7 +398,8 @@ const PLAYS=[
 
 /* ---------- storage ---------- */
 const KEY='cc-hoops-v1';
-const SAMPLE=[['Ava','guard'],['Ben','wing'],['Cara','post'],['Dev','guard'],['Eli','post'],['Finn','wing'],['Gia','wing'],['Hank','any']];
+const SAMPLE=[['1','guard'],['2','wing'],['3','wing'],['4','post'],['5','post'],['6','guard'],['7','wing'],['8','post']];
+const OLDSAMPLE=['Ava','Ben','Cara','Dev','Eli','Finn','Gia','Hank'];
 let uid=1;
 const mk=(name,spot)=>({id:'p'+(uid++),name,spot});
 function fresh(){return{roster:SAMPLE.map(([n,s])=>mk(n,s)),sample:true,periods:4,per:2,shifts:[],cur:0,tab:'gameday',flip:{},src:'cur',custom:[]}}
@@ -407,6 +408,7 @@ let S;
 try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){S=null}
 if(!S||!Array.isArray(S.roster)){S=fresh();autoRotate()}
 S.flip=S.flip||{};S.custom=S.custom||[];
+if(S.sample&&S.roster.length===8&&S.roster.every((p,i)=>p.name===OLDSAMPLE[i])){S.roster.forEach((p,i)=>{p.name=SAMPLE[i][0];p.spot=SAMPLE[i][1]});autoRotate()}
 uid=1+Math.max(0,...S.roster.map(p=>+String(p.id).slice(1)||0));
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 
@@ -569,7 +571,7 @@ function renderGD(){
   ${S.cur<n-1?`<button type="button" class="btn gold wide" id="nextSh" style="margin-top:12px">Next shift → ${esc(label(S.cur+1))}</button>`:''}</div>
   ${[['Offense',allPlays().filter(p=>p.role!=='def'&&p.kind!=='inb')],['Inbounds',allPlays().filter(p=>p.kind==='inb')],['Defense',allPlays().filter(p=>p.role==='def')]].filter(g=>g[1].length).map(([g,l])=>`<h3 class="callhead">${g}</h3>
   <div class="pgrid">${l.map(p=>`<button type="button" data-play="${p.id}" class="${p.role==='def'?'def':''}">${esc(p.name)}<span>${esc(p.tag)}</span></button>`).join('')}</div>`).join('')}
-  ${S.sample?'<p class="sample">Showing sample names. Put your roster in Game plan.</p>':''}`;
+  `;
 }
 $('gd').addEventListener('click',e=>{
   const b=e.target.closest('[data-sh]');if(b){S.cur=+b.dataset.sh;save();renderGD();return}
