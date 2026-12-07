@@ -1,0 +1,860 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0A1122">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Chaos Hoops">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<title>Chaos Coordinator — Basketball</title>
+<meta name="claude:search" content="A sideline basketball coaching app for a youth team. Coaches enter a roster, auto-rotate fair shifts, and call animated half-court plays drawn with numbered players. Includes a zone offense, wheel, motion offense, Box and Line baseline inbounds, a 2-3 zone defense, a labeled court of spot names with a quiz, and a play creator for drawing your own plays step by step. Dark arena look with yellow accents, like a pocket clipboard or playbook app.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;700;800&family=Archivo+Black&display=swap" rel="stylesheet">
+<style>
+/* VOICE: sideline clipboard, quick and loud, readable at a glance mid-game
+   IDEA: the coach's whiteboard + lineup card in one pocket app (sister to the flag football Chaos Coordinator)
+   PICTURE: the hardwood half court, numbered circles running the play
+   COLOUR/TYPE: arena navy ground, whistle yellow for our kids, flag red for the other team; Archivo Black + Archivo
+   LAYOUT: sticky tab bar, one column on a phone, two columns of plays on a laptop */
+:root{color-scheme:dark;--arena:#1A2744;--deep:#111A30;--deeper:#0A1122;--paper:#F6F1E4;--dim:#C9C3B4;--chalk:#fff;--whistle:#FFC93C;--flag:#FF5A5F;--line:rgba(246,241,228,.16);--r:14px;--pad:16px}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+body{background:var(--deep);color:var(--paper);font:16px/1.5 "Archivo",system-ui,sans-serif;padding-bottom:64px;-webkit-font-smoothing:antialiased;overflow-x:clip}
+h1,h2,h3{font-family:"Archivo Black","Archivo",sans-serif;font-weight:900;text-transform:uppercase;letter-spacing:-.01em;margin:0}
+button,select,input,textarea{font-family:inherit}
+:focus-visible{outline:2px solid var(--flag);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:repeating-linear-gradient(90deg,rgba(255,255,255,.04) 0 1px,transparent 1px 34px),linear-gradient(170deg,var(--arena),var(--deeper));padding:20px var(--pad) 16px;border-bottom:2px solid var(--whistle)}
+.eyebrow{font-size:12px;color:var(--whistle);font-weight:700;margin-bottom:6px}
+header h1{font-size:32px;line-height:.95;color:var(--chalk)}
+header h1 em{font-style:normal;color:var(--whistle);display:block}
+nav{position:sticky;top:0;z-index:20;display:flex;gap:4px;overflow-x:auto;background:var(--deeper);border-bottom:1px solid var(--line);padding:8px var(--pad);scrollbar-width:none}
+nav::-webkit-scrollbar{display:none}
+nav button{flex:0 0 auto;background:transparent;border:1px solid var(--line);color:var(--dim);font-size:13px;font-weight:700;padding:10px 15px;border-radius:999px;cursor:pointer;min-height:44px}
+nav button[aria-selected="true"]{background:var(--whistle);color:var(--deeper);border-color:var(--whistle)}
+main{padding:var(--pad) var(--pad) 0}
+.panel{display:none}.panel.on{display:block;animation:fade .25s ease}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.lede{color:var(--dim);font-size:15px;margin:0 0 16px;max-width:60ch}
+.card{background:var(--arena);border:1px solid var(--line);border-radius:var(--r);padding:14px;margin-bottom:14px}
+.card h3{font-size:16px;margin-bottom:8px;color:var(--chalk)}
+.card p{margin:0 0 8px;font-size:14px;color:var(--dim)}
+.card p:last-child{margin-bottom:0}
+ul.tight{margin:0;padding-left:18px;font-size:14px;color:var(--dim)}ul.tight li{margin-bottom:6px}ul.tight b{color:var(--paper)}
+.sample{font-size:12.5px;color:var(--whistle);margin:0 0 10px}
+.btn{background:transparent;border:1px solid var(--line);color:var(--paper);font-size:13px;font-weight:700;padding:12px 10px;border-radius:10px;cursor:pointer;min-height:44px}
+.btn.gold{border-color:var(--whistle);color:var(--whistle)}
+.btn.solid{background:var(--whistle);color:var(--deeper);border-color:var(--whistle)}
+.btn.wide{width:100%}
+.btn.warn{border-color:var(--flag);color:var(--flag)}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row>.btn{flex:1 1 120px}
+.tin{width:100%;background:var(--deeper);border:1px solid var(--line);color:var(--paper);font-size:16px;padding:10px 12px;border-radius:9px;min-height:44px}
+.tin:focus{outline:2px solid var(--whistle);outline-offset:1px}
+.flab{display:block;font-size:12px;font-weight:700;color:var(--whistle);margin:0 0 4px}
+.hint{font-size:13px;color:var(--flag);margin:8px 0 0}
+footer{padding:24px var(--pad) 34px;color:var(--dim);font-size:13px;text-align:center}
+@media(min-width:620px){header h1{font-size:44px}}
+@media(min-width:1000px){main{max-width:1100px;margin:0 auto}header,nav{padding-left:calc(50vw - 534px);padding-right:calc(50vw - 534px)}}
+</style>
+<header>
+  <div class="eyebrow">Basketball · 3rd grade</div>
+  <h1>Chaos<em>Coordinator</em></h1>
+</header>
+<nav role="tablist" aria-label="Sections">
+  <button role="tab" data-tab="gameday" aria-selected="true">Game day</button>
+  <button role="tab" data-tab="gameplan" aria-selected="false">Game plan</button>
+  <button role="tab" data-tab="offense" aria-selected="false">Offense</button>
+  <button role="tab" data-tab="defense" aria-selected="false">Defense</button>
+  <button role="tab" data-tab="court" aria-selected="false">Learn</button>
+</nav>
+
+<main>
+<style>
+.shbar{position:sticky;top:61px;z-index:15;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;background:var(--deep);padding:10px 0;margin:-6px 0 8px}
+.shbar::-webkit-scrollbar{display:none}
+.shbar button{flex:0 0 auto;background:var(--arena);border:1px solid var(--line);color:var(--paper);font-family:"Archivo Black",sans-serif;font-size:13px;padding:12px 16px;border-radius:10px;cursor:pointer;min-height:44px}
+.shbar button[aria-pressed="true"]{background:var(--whistle);color:var(--deeper);border-color:var(--whistle)}
+.lineup{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:10px}
+.pos{display:flex;align-items:center;gap:10px;background:var(--deeper);border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+.pos .pb{flex:0 0 34px;height:34px;border-radius:50%;background:var(--whistle);color:var(--deeper);display:grid;place-items:center;font-family:"Archivo Black",sans-serif;font-size:15px}
+.pos div{display:flex;flex-direction:column;line-height:1.2;overflow:hidden}
+.pos b{font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pos small{font-size:12px;color:var(--dim)}
+.pos b.unset{color:var(--flag);font-weight:600;font-size:14px}
+.bench{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:12px}
+.bench .lab{font-size:12px;font-weight:700;color:var(--flag)}
+.chip{font-size:13px;font-weight:600;border:1px solid var(--flag);border-radius:999px;padding:4px 11px}
+.chip.ok{border-color:var(--line)}
+.subline{font-size:13.5px;color:var(--dim);margin:12px 0 0;border-top:1px dashed var(--line);padding-top:10px}
+.subline b{color:var(--paper)}.subline .in{color:var(--whistle)}
+.callhead{font-size:15px;color:var(--chalk);margin:18px 0 8px}
+.pgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 14px}
+.pgrid button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;background:var(--arena);border:1px solid var(--line);color:var(--paper);font-family:"Archivo Black",sans-serif;font-size:14px;text-transform:uppercase;padding:13px 12px;border-radius:10px;cursor:pointer;min-height:60px;text-align:left}
+.pgrid button span{font-family:"Archivo",sans-serif;text-transform:none;font-size:12px;font-weight:600;color:var(--dim)}
+.pgrid button.def{border-color:rgba(255,90,95,.55)}
+@media(min-width:1000px){.pgrid{grid-template-columns:repeat(5,1fr)}}
+</style>
+<section class="panel on" id="gameday" role="tabpanel">
+  <div id="gd"></div>
+</section>
+
+<style>
+.prow{display:flex;gap:8px;align-items:center;margin-bottom:8px}
+.prow .jn{flex:0 0 30px;color:var(--whistle);font-family:"Archivo Black",sans-serif;font-size:14px;text-align:center}
+.prow select{flex:0 0 112px}
+.x{flex:0 0 44px;height:44px;background:transparent;border:1px solid var(--line);color:var(--dim);border-radius:9px;font-size:16px;cursor:pointer}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.scard h3{color:var(--whistle)}
+.slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:8px}
+.slots label{font-size:12px;font-weight:700;color:var(--dim);display:block;margin-bottom:3px}
+.slots label b{color:var(--whistle)}
+.tally{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+</style>
+<section class="panel" id="gameplan" role="tabpanel">
+  <p class="lede">Set this up before you leave the house: roster, how the game is split, then let auto-rotate build fair shifts. Everything saves on this device. Copy your team code as a backup.</p>
+  <div class="card">
+    <h3>Roster</h3>
+    <p>First names are enough. They show up on the play diagrams. "Best spot" helps auto-rotate put kids where they're comfortable.</p>
+    <p class="sample" id="sampleNote" hidden>These are sample names. Type over them with your team.</p>
+    <div id="roster"></div>
+    <button type="button" class="btn wide" id="addP">+ Add a player</button>
+  </div>
+  <div class="card">
+    <h3>Game format</h3>
+    <div class="two">
+      <div><label class="flab" for="fmtP">Game is split into</label>
+        <select class="tin" id="fmtP"><option value="4">4 quarters</option><option value="2">2 halves</option></select></div>
+      <div><label class="flab" for="fmtS">Subs in each one</label>
+        <select class="tin" id="fmtS"><option value="1">At the start only</option><option value="2">Start + halfway</option><option value="3">Every third</option></select></div>
+    </div>
+    <p style="margin-top:10px">Each block of time is a <b>shift</b>. Five kids play each shift.</p>
+    <div class="row" style="margin-top:6px">
+      <button type="button" class="btn solid" id="auto">⟳ Auto-rotate fair shifts</button>
+      <button type="button" class="btn" id="undo" hidden>Undo</button>
+    </div>
+    <p class="hint" id="autoHint" hidden>Name at least 5 players first.</p>
+    <label class="flab" style="margin-top:14px">Shifts each kid plays</label>
+    <div class="tally" id="tally"></div>
+  </div>
+  <div id="shifts"></div>
+  <div class="card">
+    <h3>Save &amp; transfer</h3>
+    <p>Your setup saves on this device automatically. The team code is the whole setup in one string. Paste it into a text to yourself, or into another phone.</p>
+    <div class="row"><button type="button" class="btn gold" id="copyCode">Copy team code</button></div>
+    <textarea class="tin" id="codeOut" rows="3" readonly hidden style="font-size:12px;word-break:break-all;margin-top:8px;resize:none" aria-label="Team code"></textarea>
+    <p class="hint" id="codeMsg" hidden></p>
+    <label class="flab" for="codeIn" style="margin-top:12px">Load a team code</label>
+    <div class="prow" style="margin:0"><input class="tin" id="codeIn" autocomplete="off" placeholder="Paste a team code"><button type="button" class="x" id="codeGo" aria-label="Load team code">→</button></div>
+  </div>
+  <button type="button" class="btn warn wide" id="reset">Reset roster &amp; shifts</button>
+</section>
+
+<style>
+.play{background:var(--arena);border:1px solid var(--line);border-radius:var(--r);padding:14px;margin-bottom:14px}
+.phead{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.phead h3{font-size:20px;color:var(--whistle)}
+.tag{font-size:11px;font-weight:700;border:1px solid var(--line);border-radius:999px;padding:3px 9px;color:var(--dim)}
+.tag.def{border-color:var(--flag);color:var(--flag)}
+.play>p{font-size:14px;color:var(--dim);margin:6px 0 12px}
+.field{border-radius:10px;overflow:hidden;border:1px solid var(--line);background:#E2B97A;max-width:620px;margin:0 auto}
+.field svg{display:block;width:100%;height:auto}
+.cap{margin:12px 0 0;min-height:86px}
+.cap .sn{font-size:12px;font-weight:700;color:var(--whistle)}
+.cap b{display:block;font-family:"Archivo Black",sans-serif;text-transform:uppercase;font-size:16px;color:var(--chalk);margin:2px 0 4px}
+.cap p{margin:0;font-size:15px;color:var(--paper)}
+.dots{display:flex;gap:6px;margin:10px 0 0}
+.dots i{width:28px;height:6px;border-radius:3px;background:var(--line)}
+.dots i.on{background:var(--whistle)}
+.ctl{display:grid;grid-template-columns:1fr 1.4fr 1fr 1fr;gap:8px;margin-top:12px}
+.ctl .btn{padding:12px 4px}
+.namesrc{display:flex;gap:8px;align-items:center;margin-bottom:14px;flex-wrap:wrap}
+.namesrc label{font-size:13px;font-weight:700;color:var(--dim)}
+.namesrc select{width:auto;flex:1 1 200px;max-width:320px}
+@media(min-width:1000px){.pcol,#mine{column-count:2;column-gap:14px}.pcol .play,#mine .play{break-inside:avoid}}
+.modal{position:fixed;inset:0;z-index:60;background:rgba(10,17,34,.95);overflow:auto;padding:14px;display:flex}
+.modal[hidden]{display:none}
+.modal .in{margin:auto;width:100%;max-width:680px}
+.modal .close{display:block;margin:0 0 10px auto}
+.modal .field{max-width:calc((100vh - 300px) * .98)}
+</style>
+<style>
+.seg{display:flex;gap:6px;margin:0 0 14px}
+.seg button{flex:0 0 auto;background:var(--arena);border:1px solid var(--line);color:var(--paper);font-family:"Archivo Black",sans-serif;font-size:13px;text-transform:uppercase;padding:11px 16px;border-radius:10px;cursor:pointer;min-height:44px}
+.seg button[aria-pressed="true"]{background:var(--whistle);color:var(--deeper);border-color:var(--whistle)}
+.phead .mini{margin-left:auto;display:flex;gap:6px}
+.phead .mini .btn{min-height:36px;padding:6px 10px;font-size:12px}
+.ed .field svg{cursor:crosshair;touch-action:manipulation}
+.edhint{font-size:15px;color:var(--whistle);font-weight:700;margin:10px 0 0;min-height:24px}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.tools .btn{flex:1 1 30%}
+.tools .btn[aria-pressed="true"]{background:var(--whistle);color:var(--deeper);border-color:var(--whistle)}
+.tools .btn:disabled{opacity:.4;cursor:default}
+.stepnav{display:grid;grid-template-columns:48px 1fr 48px;gap:8px;align-items:center;margin-top:14px}
+.stepnav b{text-align:center;font-family:"Archivo Black",sans-serif;text-transform:uppercase;font-size:14px}
+.ed .flab{margin-top:12px}
+.empty{color:var(--dim);font-size:15px;text-align:center;padding:18px 0}
+#edStart{flex:1 1 auto}
+</style>
+<section class="panel" id="playbook" role="tabpanel">
+  <p class="lede" id="bookLede">Every play runs step by step. Hand the phone over and tap <b>Play</b>. <b>Flip ↔</b> runs it to the other side. Draw your own in <b>Create</b>.</p>
+  <div class="seg" role="group" aria-label="Playbook view"><button type="button" data-view="plays" aria-pressed="true">Plays</button><button type="button" data-view="create" aria-pressed="false">✏ Create</button></div>
+  <div id="viewPlays">
+    <div class="namesrc" hidden><select class="tin" id="nameSrc" aria-hidden="true"></select></div>
+    <div id="plays"></div>
+    <h3 class="callhead" id="mineHead">Your plays</h3>
+    <div id="mine"></div>
+  </div>
+  <div id="viewCreate" hidden></div>
+</section>
+
+<style>
+#courtSvg{cursor:pointer;touch-action:manipulation}
+.cinfo{margin:12px 0 0;min-height:96px}
+.cinfo b{display:block;font-family:"Archivo Black",sans-serif;text-transform:uppercase;font-size:20px;color:var(--whistle)}
+.cinfo p{margin:4px 0 0;font-size:15px;color:var(--paper)}
+.cinfo .say{color:var(--dim);font-size:14px;margin-top:6px}
+.terms{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:12px}
+.terms button{display:flex;align-items:center;gap:8px;background:var(--deeper);border:1px solid var(--line);color:var(--paper);font-size:14px;font-weight:700;padding:8px 10px;border-radius:10px;cursor:pointer;min-height:44px;text-align:left}
+.terms button i{flex:0 0 26px;height:26px;border-radius:50%;background:var(--whistle);color:var(--deeper);font-style:normal;font-family:"Archivo Black",sans-serif;font-size:12px;display:grid;place-items:center}
+.terms button[aria-pressed="true"]{border-color:var(--whistle);background:var(--arena)}
+.quizbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.quizbar .q{flex:1 1 200px;font-family:"Archivo Black",sans-serif;text-transform:uppercase;font-size:18px;color:var(--chalk)}
+.quizbar .sc{font-size:13px;font-weight:700;color:var(--whistle)}
+.ask{display:flex;flex-direction:column;align-items:center;gap:2px;background:var(--whistle);color:var(--deeper);border-radius:14px;padding:12px 14px;margin:0 0 12px;text-align:center;animation:pop .35s cubic-bezier(.2,1.6,.4,1)}
+.ask[hidden]{display:none}
+.ask small{font-size:14px;font-weight:800}
+.ask b{font-family:"Archivo Black",sans-serif;text-transform:uppercase;font-size:clamp(30px,9vw,46px);line-height:1.05}
+.fb-ok{color:#7BE495!important}.fb-no{color:var(--flag)!important}
+#courtField{position:relative}
+.burst{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;pointer-events:none;padding:16px;animation:pop .35s cubic-bezier(.2,1.6,.4,1)}
+.burst[hidden]{display:none}
+.burst.ok{background:rgba(22,140,72,.9)}.burst.no{background:rgba(200,40,48,.9)}
+.burst .big{font-family:"Archivo Black",sans-serif;font-size:clamp(48px,16vw,84px);line-height:1;color:#fff;text-shadow:0 4px 0 rgba(0,0,0,.25)}
+.burst .mark{width:84px;height:84px;border-radius:50%;background:#fff;display:grid;place-items:center}
+.burst .sub{font-size:19px;font-weight:800;color:#fff;max-width:20em}
+@keyframes pop{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
+.shake{animation:shake .45s}
+@keyframes shake{0%,100%{transform:none}20%{transform:translateX(-10px)}40%{transform:translateX(9px)}60%{transform:translateX(-6px)}80%{transform:translateX(4px)}}
+.flashok{box-shadow:0 0 0 5px #3DDC84}.flashno{box-shadow:0 0 0 5px var(--flag)}
+.cinfo .fbbig{font-size:22px}
+.streak{display:inline-block;margin-left:8px;background:var(--whistle);color:var(--deeper);border-radius:999px;padding:2px 10px;font-size:12px}
+</style>
+<section class="panel" id="court" role="tabpanel">
+  <p class="lede">Two kinds of court words: the <b>parts of the court</b> (lines and painted areas) and the <b>player spots</b> where kids stand and cut to. Tap a number or a name to light it up, then hit <b>Quiz me</b>.</p>
+  <div class="seg" id="cgrp" role="group" aria-label="Which words"><button type="button" data-g="spot" aria-pressed="true">Player spots</button><button type="button" data-g="court" aria-pressed="false">Court parts</button></div>
+  <div class="quizbar"><span class="q" id="quizQ" aria-live="polite">Player spots</span><span class="sc" id="quizSc"></span><button type="button" class="btn" id="sndBtn" aria-pressed="true" hidden>Sound on</button><button type="button" class="btn gold" id="quizBtn">Quiz me</button></div>
+  <div class="ask" id="quizAsk" hidden aria-live="assertive"></div>
+  <div class="field" id="courtField"><div class="burst" id="burst" hidden aria-hidden="true"></div><svg id="courtSvg" viewBox="0 -40 500 510" role="img" aria-label="Basketball half court with the names of each spot"></svg></div>
+  <div class="cinfo" id="cinfo" aria-live="polite"></div>
+  <div class="terms" id="terms"></div>
+</section>
+
+
+</main>
+
+<div class="modal" id="modal" hidden role="dialog" aria-modal="true" aria-label="Play">
+  <div class="in"><button type="button" class="btn close" id="mClose">Close ✕</button><div id="mBody"></div></div>
+</div>
+<footer>Chaos Coordinator · basketball edition</footer>
+
+<script>
+{
+/* ---------- plays ---------- */
+const POS={1:'Point guard',2:'Wing',3:'Wing',4:'Post',5:'Post'};
+const PLAYS=[
+ {id:'zone',name:'Zone Offense',tag:'vs zone',role:'off',idea:'Guards in the holes, posts on the low blocks. When the ball goes to a wing, the far post flashes across to the ball-side elbow.',
+  us:{1:[250,340],2:[410,250],3:[90,250],4:[150,72],5:[350,72]},ball:'1',
+  them:{a:[180,262],b:[320,262],c:[120,128],d:[250,105],e:[380,128]},
+  steps:[
+   {t:'Find the holes',say:'1 brings it to the top. 2 and 3 go to the wings. 4 and 5 start low on the blocks, one on each side of the lane, right next to the basket.'},
+   {t:'Pass to the wing',say:'1 passes to 2 on the wing. The zone slides over to the ball.',ball:'2',them:{a:[205,250],b:[368,232],c:[155,128],d:[290,110],e:[412,150]}},
+   {t:'Flash to the elbow',say:'4 is the post on the far side, so 4 flashes across the lane to the elbow on the ball side (the corner of the free throw line) with hands up. Ball on the other wing? Then 5 flashes across to the other elbow.',us:{4:[322,196,215,150]}},
+   {t:'Back to the point',say:'Nobody open? 2 passes back to 1 at the top. 4 goes back down to the block.',ball:'1',us:{4:[150,72,200,140]},them:{a:[180,262],b:[320,262],c:[120,128],d:[250,105],e:[380,128]}},
+   {t:'Pass to the other wing',say:'1 passes to 3 on the other wing. The zone slides over to the ball.',ball:'3',them:{a:[132,232],b:[295,250],c:[88,150],d:[210,110],e:[345,128]}},
+   {t:'5 flashes',say:'Now 5 is the post on the far side, so 5 flashes across the lane to the elbow on the ball side with hands up. 3 looks to hit 5.',us:{5:[178,196,285,150]}}
+  ]},
+ {id:'wheel',name:'Wheel',tag:'any defense',role:'off',idea:'1 dribbles up the right side. 5 stays on the right elbow and screens for whoever is in the slot. Cut, clear out, everybody moves up a spot. Nothing open? 5 rolls to the basket.',
+  us:{1:[300,420],2:[160,280],3:[60,215],4:[28,62],5:[328,196]},ball:'1',them:{},
+  steps:[
+   {t:'Set up',say:'1 has the ball. 2 on the left side, even with the elbow, out on the 3-point line. 3 on the left wing, 4 in the left corner on the 3-point line, 5 on the right elbow (the corner of the free throw line).'},
+   {t:'Dribble up the right side',say:'1 dribbles up the right side, wide, all the way down to the 3-point line near the baseline.',dribble:['1'],us:{1:[470,150]}},
+   {t:'Screen for 2',say:'5 stays on the elbow and screens. 2 runs across and cuts around the outside of 5, then stops under the basket. Open? 1 passes to 2. 3 moves up to 2’s spot, 4 moves up to the wing.',
+    screen:['5'],face:{5:[160,280]},path:{2:[[290,262],[385,205],[322,112]]},us:{2:[262,88],3:[160,280],4:[60,215]}},
+   {t:'Screen for 3',say:'2 clears out to the corner. 3 cuts around the outside of 5 and stops under the basket. 4 moves up to 3’s spot.',
+    screen:['5'],face:{5:[160,280]},path:{3:[[290,262],[385,205],[322,112]],2:[[150,72]]},us:{3:[262,88],2:[28,62],4:[160,280]}},
+   {t:'Screen for 4',say:'3 clears out to the corner. 4 cuts around the outside of 5 and stops under the basket. 2 moves up to the wing.',
+    screen:['5'],face:{5:[160,280]},path:{4:[[290,262],[385,205],[322,112]],3:[[150,72]]},us:{4:[262,88],3:[28,62],2:[60,215]}},
+   {t:'5 rolls',say:'Still nothing? 4 clears out to the corner, 3 moves up to the wing, 2 moves up to the slot. 5 leaves the elbow and rolls straight to the basket with hands up. 1 passes to 5 for the layup.',
+    ball:'5',path:{4:[[150,72]]},us:{5:[262,100],4:[28,62],3:[60,215],2:[160,280]}}
+  ]},
+ {id:'wheelx',name:'Cross',tag:'any defense',role:'off',idea:'2 and 3 start down in the corner. 3 cuts across off 4’s screen, then 2 comes up off 5’s screen to the post by the ball. Nothing there? Back to the top, then 1 cuts off 4 and 3 comes up off 5.',
+  us:{1:[300,420],2:[70,24],3:[26,118],4:[146,76],5:[172,196]},ball:'1',them:{},
+  steps:[
+   {t:'Set up',say:'1 has the ball. 2 and 3 both start down in the left corner, 2 on the baseline and 3 just above. 4 on the left post. 5 on the left elbow. (Tap Flip to run it to the other side.)'},
+   {t:'Dribble to the wing',say:'1 dribbles down the right side to the wing, out on the 3-point line.',dribble:['1'],us:{1:[420,250]}},
+   {t:'3 cuts off 4',say:'4 sets a screen on the post. 3 drops down and cuts across the baseline, close past 4, to the post on the other side, by the ball.',
+    screen:['4'],face:{4:[80,30]},path:{3:[[60,45],[130,28],[250,30]]},us:{3:[354,76]}},
+   {t:'2 comes up off 5',say:'5 stays on the elbow and sets a screen. 2 runs up from the baseline, close past 5’s shoulder, and up to the top of the key. Open? 1 passes to 2.',
+    screen:['5'],face:{5:[60,130]},path:{2:[[85,110],[95,175],[150,222],[212,252]]},us:{2:[250,335]}},
+   {t:'Back to the top',say:'1 looks at 3 on the post first. Not open? 1 passes back out to 2 at the top of the key.',ball:'2'},
+   {t:'1 cuts off 4',say:'Right after the pass, 4 runs across the lane to set a screen near the baseline. 1 drops down off the wing, runs right off 4’s screen and across the baseline to the other post.',
+    screen:['4'],us:{4:[398,96,280,110],1:[146,76]},path:{1:[[448,170],[450,82],[340,36],[220,38]]}},
+   {t:'3 comes up off 5',say:'5 slides over to the elbow on this side and screens. 3 comes up off 5 and out to the wing 1 left.',
+    screen:['5'],us:{5:[328,196],3:[420,250]},path:{3:[[345,150],[385,215]]}},
+   {t:'Pass',say:'2 looks at 1 on the post first, then 3 on the wing. Keep it going!',ball:'1'}
+  ]},
+ {id:'screen',name:'Motion',tag:'vs one-on-one',role:'off',idea:'Wings start low and pop out off the posts’ screens. When the ball goes to a wing, 1 screens away and the close post screens across for the far post.',
+  us:{1:[250,340],2:[292,64],3:[208,64],4:[150,88],5:[350,88]},ball:'1',them:{},
+  steps:[
+   {t:'Set up',say:'1 at the top of the key. 2 and 3 start in the paint, right under the basket. 4 and 5 stand on the blocks.'},
+   {t:'Pop out to the wings',say:'4 and 5 set screens. 2 and 3 come out of the paint, around the screens and out to the wings, hands ready for the ball.',screen:['4','5'],face:{4:[208,64],5:[292,64]},
+    path:{2:[[350,36],[425,110]],3:[[150,36],[75,110]]},us:{2:[420,240],3:[80,240]}},
+   {t:'Pass to the wing',say:'1 passes to a wing. Here it’s 2.',ball:'2'},
+   {t:'Screen away',say:'1 runs away from the ball and screens for 3. 5 is the post close to the ball, so 5 runs across the lane and screens for 4. Feet wide, stand still!',
+    screen:['1','5'],us:{1:[140,272],5:[210,100]}},
+   {t:'Use the screens',say:'3 runs off 1’s screen up to the top. 4 runs off 5’s screen across the lane to the block near the ball.',
+    path:{3:[[60,320],[150,345]],4:[[175,50],[262,52]]},us:{3:[250,340],4:[345,88]}},
+   {t:'Pass back to the top',say:'2 passes back to 3 at the top of the key. 1 steps back out to the wing 3 left. 5 steps back to the block.',ball:'3',us:{1:[80,240],5:[150,88]}},
+   {t:'Pass and screen away',say:'3 passes to 1 on the wing. Same rule: 3 runs away from the ball and screens for 2. 5 is now the close post, so 5 runs across the lane and screens for 4.',
+    ball:'1',screen:['3','5'],us:{3:[360,272],5:[290,100]}},
+   {t:'Use the screens',say:'2 runs off 3’s screen up to the top. 4 runs off 5’s screen across to the block near the ball. Keep going: pass, screen away, repeat!',
+    path:{2:[[440,320],[350,345]],4:[[325,50],[238,52]]},us:{2:[250,340],4:[150,88]}}
+  ]},
+ {id:'box',name:'Box',tag:'baseline inbound',kind:'inb',role:'off',idea:'Four kids on the corners of the lane. The low kids screen up for the high kids, who cut to the basket. Then the screeners pop out.',
+  us:{2:[365,-20],4:[150,88],5:[350,88],1:[172,196],3:[328,196]},ball:'2',them:{},
+  steps:[
+   {t:'Make a box',say:'2 takes the ball out under our basket. 4 and 5 on the blocks, 1 and 3 on the elbows. Four corners of a box. 2 slaps the ball to start.'},
+   {t:'Screen up',say:'4 and 5 run up toward 1 and 3 and set screens. Feet wide, stand still!',screen:['4','5'],us:{4:[165,138],5:[335,138]}},
+   {t:'Roll around',say:'1 and 3 roll around the screens and cut hard to the basket, hands up.',screen:['4','5'],face:{4:[172,196],5:[328,196]},us:{3:[285,80,395,140],1:[215,80,105,140]}},
+   {t:'Pop out',say:'4 and 5 pop out. 5 goes to the corner by the ball, 4 runs out to the top as the safe pass.',us:{5:[455,62],4:[250,330]}},
+   {t:'Inbound',say:'2 looks at 3 first, then 1, then 5 in the corner, then 4 at the top. Here 3 is open for the layup.',ball:'3'},
+   {t:'Step in',say:'After the pass, 2 steps in to the wing so we have five on the court.',us:{2:[420,240]}}
+  ]},
+ {id:'stack',name:'Line',tag:'baseline inbound',kind:'inb',role:'off',idea:'Line up on the ball side. 1 runs around the top of the line to the far post, 3 runs outside to the post, 4 pops to the corner and 5 to the wing.',
+  us:{2:[365,-20],1:[415,44],4:[352,128],5:[352,168],3:[352,208]},ball:'2',them:{},
+  steps:[
+   {t:'Line up',say:'2 takes the ball out under our basket. 4, 5 and 3 line up on the ball side of the lane, 3 at the back. 1 is in front, out wide near the short corner.'},
+   {t:'1 runs the U',say:'1 runs up around the top of the line, past 3, and across to the post on the other side. The line stays put so 1’s defender gets stuck.',
+    path:{1:[[436,150],[415,256],[330,272],[225,212],[168,132]]},us:{1:[146,76]}},
+   {t:'3 to the post',say:'3 runs from the top of the line, outside toward the sideline, all the way down to the post. 4 waits until 3 is through.',
+    path:{3:[[425,198],[445,135],[405,78]]},us:{3:[360,62]}},
+   {t:'4 to the corner',say:'Now that 3 is through, 4 pops out to the corner.',us:{4:[474,96,430,150]}},
+   {t:'5 to the wing',say:'5 pops out to the wing on the ball side.',us:{5:[420,250]}},
+   {t:'Inbound',say:'2 looks at 1 on the far post first, then 3 on the near post, then 4 in the corner and 5 on the wing. Here 1 is open for the layup.',ball:'1'},
+   {t:'Step in',say:'After the pass, 2 steps in to the top of the key so we have five on the court.',us:{2:[250,330]}}
+  ]},
+ {id:'zoned',name:'2-3 Zone Defense',tag:'defense',role:'def',idea:"Guard a space, not a person. When the ball moves, everyone moves.",
+  us:{1:[190,255],2:[310,255],3:[110,115],4:[390,115],5:[250,90]},
+  them:{a:[250,360],b:[425,240],c:[75,240],d:[455,55],e:[45,55]},ball:'a',
+  steps:[
+   {t:"Home spots",say:"Two in front: 1 and 2 at the top corners of the lane. Three in back: 3 and 4 on the blocks, 5 in front of the basket. Hands up!"},
+   {t:"Ball to the wing",say:"2 runs out to the ball, short choppy steps. 1 slides to the middle. 5 slides to the ball side. 3 slides to the middle under the basket. 4 watches the corner.",ball:'b',us:{2:[388,236],1:[252,215],5:[318,104],3:[212,92],4:[420,128]}},
+   {t:"Ball to the corner",say:"4 runs out to the corner. 5 slides over to guard the block. 2 drops down between the ball and the wing. 1 stays in the middle. 3 guards the far block.",ball:'d',us:{4:[430,82],5:[330,96],3:[205,95],2:[365,185],1:[255,215]}},
+   {t:"Back to the wing",say:"Ball comes back out to the wing. 2 goes back out to the ball, 4 drops back to the block, everyone else slides back.",ball:'b',us:{2:[388,236],1:[252,215],5:[318,104],3:[212,92],4:[420,128]}},
+   {t:"Back to the top",say:"Ball goes back to the top. Everybody runs back home.",ball:'a',us:{1:[190,255],2:[310,255],3:[110,115],4:[390,115],5:[250,90]}},
+   {t:"Ball to the other wing",say:"Same thing the other way. 1 runs out to the ball, 2 slides to the middle, 5 slides over, 4 slides to the middle, 3 watches the corner.",ball:'c',us:{1:[112,236],2:[248,215],5:[182,104],4:[288,92],3:[80,128]}},
+   {t:"Ball to the other corner",say:"3 runs out to the corner. 5 slides over to guard the block. 1 drops down between the ball and the wing. 2 stays in the middle. 4 guards the far block.",ball:'e',us:{3:[70,82],5:[170,96],4:[295,95],1:[135,185],2:[245,215]}},
+   {t:"Back to the top",say:"Ball goes back to the top. Everybody sprints home. Hands up!",ball:'a',us:{1:[190,255],2:[310,255],3:[110,115],4:[390,115],5:[250,90]}}
+  ]},
+ {id:'box1',name:'Box-and-1',tag:'defense',role:'def',idea:"Four kids play a box zone. 1 guards their best player everywhere he goes.",
+  us:{2:[182,240],3:[318,240],4:[155,98],5:[345,98],1:[392,228]},
+  them:{a:[250,360],b:[425,240],c:[75,240],d:[455,55],e:[45,55]},ball:'a',
+  steps:[
+   {t:"Make the box",say:"2 and 3 in front at the top of the lane, 4 and 5 in back on the blocks. 1 finds their best player (here on the right wing) and stays between them and the ball."},
+   {t:"Ball to the far wing",say:"The box slides like a zone: 2 runs out to the ball, 3 drops to the middle, 4 slides toward the corner, 5 slides to the middle. 1 stays glued to their star, hand in the passing lane.",ball:'c',us:{2:[112,235],3:[235,212],4:[98,112],5:[255,92],1:[388,215]}},
+   {t:"Ball to the far corner",say:"4 runs out to the corner. 2 drops down to help. 5 slides to the ball-side block, 3 stays in the middle. 1 still guards only their star.",ball:'e',us:{4:[70,82],2:[130,178],5:[178,96],3:[250,205],1:[386,212]}},
+   {t:"Back to the top",say:"Ball goes back to the top. The box runs back home. 1 stays between their star and the ball.",ball:'a',us:{2:[182,240],3:[318,240],4:[155,98],5:[345,98],1:[392,228]}},
+   {t:"Ball to the near corner",say:"The ball skips past their star to the corner. 5 runs out to the corner, 3 drops down to help, 4 and 2 slide over. 1 stays on their star.",ball:'d',us:{5:[428,84],3:[360,178],4:[255,96],2:[245,215],1:[398,214]}},
+   {t:"Star catches it",say:"Their star gets the ball. 1 guards them tight, hands up. 3 and 5 slide over to help so the star can\u2019t drive.",ball:'b',us:{1:[395,214],3:[338,212],5:[332,112],4:[240,96],2:[240,230]}},
+   {t:"Back to the top",say:"Ball goes back to the top. The box runs home. 1 stays glued to their star.",ball:'a',us:{2:[182,240],3:[318,240],4:[155,98],5:[345,98],1:[392,228]}},
+   {t:"Star cuts",say:"Their star cuts to the basket. 1 follows chest to chest the whole way. The box does not chase, it stays put.",us:{1:[340,142],5:[290,92]},them:{b:[345,100]}},
+   {t:"Stay home",say:"The ball is still at the top. The box stays home, and 1 stays between their star and the ball, wherever the star goes."}
+  ]},
+ {id:'z131',name:'1-3-1 Zone',tag:'defense',role:'def',idea:"One at the top, three across the middle, one under the basket. Everyone slides with the ball.",
+  us:{1:[250,295],2:[110,165],5:[250,150],3:[390,165],4:[250,86]},
+  them:{a:[250,360],b:[425,240],c:[75,240],d:[455,55],e:[45,55]},ball:'a',
+  steps:[
+   {t:"Home spots",say:"1 at the top, guarding the ball. 2 and 3 on the wings, 5 in the middle of the lane, just below the free throw line, 4 under the basket. Hands up!"},
+   {t:"Ball to the wing",say:"Trap! 3 runs out on the baseline side of the ball, 1 slides over along the 3-point line to close the gap. Arms out, don\u2019t foul. 5 slides toward the ball, 4 slides to the ball-side block, 2 sinks into the middle.",ball:'b',us:{3:[410,200],1:[372,238],5:[295,145],4:[355,92],2:[200,138]}},
+   {t:"Ball to the corner",say:"Trap in the corner! 4 runs out on the baseline side, 3 comes down on the wing side. 5 slides in front of the basket. 2 slides to the far block. 1 stays on the 3-point line to stop the pass back out.",ball:'d',us:{4:[425,22],3:[440,100],5:[288,112],2:[182,92],1:[392,214]}},
+   {t:"Back to the wing",say:"Ball comes back out to the wing. Trap it again: 3 on the baseline side, 1 along the 3-point line. 4 drops back under, everyone slides back.",ball:'b',us:{3:[410,200],1:[372,238],5:[295,145],4:[355,92],2:[200,138]}},
+   {t:"Back to the top",say:"Ball goes back out to the top. Everybody sprints back home.",ball:'a',us:{1:[250,295],2:[110,165],5:[250,150],3:[390,165],4:[250,86]}},
+   {t:"Ball to the other wing",say:"Same thing the other way. Trap! 2 on the baseline side of the ball, 1 slides over along the 3-point line. 5 and 4 slide to the ball side, 3 sinks into the middle.",ball:'c',us:{2:[90,200],1:[128,238],5:[205,145],4:[145,92],3:[300,138]}},
+   {t:"Ball to the other corner",say:"Trap in the corner! 4 runs out on the baseline side, 2 comes down on the wing side. 5 slides in front of the basket. 3 slides to the far block. 1 stays on the 3-point line to stop the pass back out.",ball:'e',us:{4:[75,22],2:[60,100],5:[212,112],3:[318,92],1:[108,214]}},
+   {t:"Back to the top",say:"Ball goes back to the top. Everybody home. Hands up!",ball:'a',us:{1:[250,295],2:[110,165],5:[250,150],3:[390,165],4:[250,86]}}
+  ]}
+];
+
+/* ---------- storage ---------- */
+const KEY='cc-hoops-v1';
+const SAMPLE=[['Ava','guard'],['Ben','wing'],['Cara','post'],['Dev','guard'],['Eli','post'],['Finn','wing'],['Gia','wing'],['Hank','any']];
+let uid=1;
+const mk=(name,spot)=>({id:'p'+(uid++),name,spot});
+function fresh(){return{roster:SAMPLE.map(([n,s])=>mk(n,s)),sample:true,periods:4,per:2,shifts:[],cur:0,tab:'gameday',flip:{},src:'cur',custom:[]}}
+const allPlays=()=>[...PLAYS,...S.custom];
+let S;
+try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){S=null}
+if(!S||!Array.isArray(S.roster)){S=fresh();autoRotate()}
+S.flip=S.flip||{};S.custom=S.custom||[];
+uid=1+Math.max(0,...S.roster.map(p=>+String(p.id).slice(1)||0));
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+const nShifts=()=>S.periods*S.per;
+const pname=id=>{const p=S.roster.find(r=>r.id===id);return p?(p.name||'?'):''};
+function label(i){const q=Math.floor(i/S.per)+1,part=i%S.per;const P=S.periods==4?'Q':'H';return S.per>1?`${P}${q} · ${'ABC'[part]}`:`${P}${q}`}
+function fitShifts(){const n=nShifts();while(S.shifts.length<n)S.shifts.push({});S.shifts.length=n;if(S.cur>=n)S.cur=0}
+
+/* ---------- rotation ---------- */
+let undoShifts=null;
+function autoRotate(){
+  const kids=S.roster.filter(p=>p.name.trim());
+  const n=S.periods*S.per;S.shifts=[];
+  if(kids.length<5){for(let i=0;i<n;i++)S.shifts.push({});return false}
+  let k=0;
+  for(let i=0;i<n;i++){
+    const on=[];for(let j=0;j<5;j++)on.push(kids[(k+j)%kids.length]);k+=5;
+    const sh={},left=[...on];
+    const want=[[1,'guard'],[4,'post'],[5,'post'],[2,'wing'],[3,'wing']];
+    for(const[slot,sp]of want){const f=left.findIndex(p=>p.spot===sp);if(f>-1){sh[slot]=left[f].id;left.splice(f,1)}}
+    for(const[slot]of want){if(!sh[slot]){const f=left.findIndex(p=>p.spot==='any')>-1?left.findIndex(p=>p.spot==='any'):0;sh[slot]=left[f].id;left.splice(f,1)}}
+    S.shifts.push(sh);
+  }
+  return true;
+}
+
+/* ---------- court drawing ---------- */
+const COURT=`<rect y="-40" width="500" height="40" fill="#3A4A6E"/><text x="12" y="-14" font-family="Archivo,sans-serif" font-weight="700" font-size="13" fill="#C9C3B4">OUT OF BOUNDS</text><rect width="500" height="470" fill="#E2B97A"/><rect x="170" y="0" width="160" height="190" fill="#D9A862"/>
+<g fill="none" stroke="#7A4A1C" stroke-width="3"><rect x="1.5" y="1.5" width="497" height="467"/><rect x="170" y="0" width="160" height="190"/><circle cx="250" cy="190" r="60"/>
+<path d="M40 0 L40 118 A220 220 0 0 0 460 118 L460 0"/><path d="M190 470 A60 60 0 0 1 310 470"/><line x1="215" y1="38" x2="285" y2="38" stroke-width="5"/></g>
+<rect x="158" y="68" width="12" height="14" fill="#7A4A1C"/><rect x="330" y="68" width="12" height="14" fill="#7A4A1C"/>
+<circle cx="250" cy="52" r="10" fill="none" stroke="#D9480F" stroke-width="3.5"/>`;
+let svgN=0;
+const ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+function quad(A,V,B,t){if(!V)return[A[0]+(B[0]-A[0])*t,A[1]+(B[1]-A[1])*t];const u=1-t;return[u*u*A[0]+2*u*t*V[0]+t*t*B[0],u*u*A[1]+2*u*t*V[1]+t*t*B[1]]}
+function spline(P,t){const n=P.length-1,u=Math.min(t*n,n-1e-9),i=Math.floor(u),f=u-i;const p0=P[Math.max(i-1,0)],p1=P[i],p2=P[i+1],p3=P[Math.min(i+2,n)];
+  const c=(a,b,c2,d)=>0.5*((2*b)+(-a+c2)*f+(2*a-5*b+4*c2-d)*f*f+(-a+3*b-3*c2+d)*f*f*f);return[c(p0[0],p1[0],p2[0],p3[0]),c(p0[1],p1[1],p2[1],p3[1])]}
+function toward(P,Q,d){const dx=Q[0]-P[0],dy=Q[1]-P[1],L=Math.hypot(dx,dy)||1;return[P[0]+dx/L*d,P[1]+dy/L*d]}
+
+function states(play){
+  const out=[];let prev={us:{...play.us},them:{...play.them},ball:play.ball};
+  play.steps.forEach((st,i)=>{
+    const s={us:{...prev.us},them:{...prev.them},ball:st.ball||prev.ball};
+    for(const k in st.us||{})s.us[k]=st.us[k].slice(0,2);
+    for(const k in st.them||{})s.them[k]=st.them[k].slice(0,2);
+    out.push({s,p:i?prev:s});prev=s;
+  });
+  return out;
+}
+function where(st,key){return st.us[key]||st.them[key]}
+
+function draw(svg,play,ST,i,t,names,flip){
+  const F=p=>[flip?500-p[0]:p[0],p[1]];
+  const step=play.steps[i],{s,p}=ST[i],id=svg.dataset.n;
+  const e=ease(clamp(t,0,1));
+  const pos={us:{},them:{}};
+  for(const side of['us','them'])for(const k in s[side]){
+    const mv=i>0&&step[side]&&step[side][k];
+    const wp=mv&&side==='us'&&step.path&&step.path[k];
+    pos[side][k]=wp?spline([p[side][k],...wp,s[side][k]],e):mv?quad(p[side][k],mv[2]!=null?[mv[2],mv[3]]:null,s[side][k],e):s[side][k];
+  }
+  let h=COURT+`<defs><marker id="y${id}" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="16" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#1B2A4A"/></marker><marker id="w${id}" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="16" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#fff"/></marker></defs>`;
+  /* arrows for this step */
+  if(i>0){
+    for(const k in step.us||{}){
+      if(step.path&&step.path[k]){const pts=[p.us[k],...step.path[k],s.us[k]].map(F),A=pts[0],B=pts[pts.length-1];let q=[];
+        for(let j=0;j<=60;j++)q.push(spline(pts,j/60));q=q.filter(c=>Math.hypot(c[0]-A[0],c[1]-A[1])>22&&Math.hypot(c[0]-B[0],c[1]-B[1])>24);
+        if(q.length>1)h+=`<path d="M${q.map(c=>c[0].toFixed(1)+' '+c[1].toFixed(1)).join('L')}" fill="none" stroke="#1B2A4A" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#y${id})"/>`;continue}
+      const m=step.us[k],A=F(p.us[k]),B=F(s.us[k]),V=m[2]!=null?F([m[2],m[3]]):null;
+      const a=toward(A,V||B,22),scr=(step.screen||[]).includes(k),b=scr?B:toward(B,V||A,24);
+      if((step.dribble||[]).includes(k)&&!scr){
+        const L=Math.hypot(b[0]-a[0],b[1]-a[1]),ux=(b[0]-a[0])/L,uy=(b[1]-a[1])/L,n=Math.max(2,Math.floor((L-14)/12));let d=`M${a[0]} ${a[1]}`;
+        for(let j=1;j<=n;j++){const s=j*(L-14)/n,o=j===n?0:(j%2?7:-7);d+=`L${a[0]+ux*s-uy*o} ${a[1]+uy*s+ux*o}`}
+        h+=`<path d="${d}L${b[0]} ${b[1]}" fill="none" stroke="#1B2A4A" stroke-width="3.5" stroke-linejoin="round" marker-end="url(#y${id})"/>`;continue}
+      h+=`<path d="M${a[0]} ${a[1]} ${V?`Q${V[0]} ${V[1]} `:'L'}${b[0]} ${b[1]}" fill="none" stroke="#1B2A4A" stroke-width="4" stroke-linecap="round" ${scr?'':`marker-end="url(#y${id})"`}/>`;
+      if(scr){const d=toward(B,V||A,1),dx=B[0]-d[0],dy=B[1]-d[1],C=[B[0]+dx*26,B[1]+dy*26];h+=`<path d="M${B[0]} ${B[1]}L${C[0]} ${C[1]}M${C[0]-dy*15} ${C[1]+dx*15}L${C[0]+dy*15} ${C[1]-dx*15}" stroke="#1B2A4A" stroke-width="5" stroke-linecap="round"/>`}
+    }
+    for(const k of step.screen||[]){if(step.us&&step.us[k])continue;const B=F(s.us[k]),T=step.face&&step.face[k]?F(step.face[k]):[B[0],B[1]+1];
+      const u=toward(B,T,1),dx=u[0]-B[0],dy=u[1]-B[1],C=[B[0]+dx*26,B[1]+dy*26];
+      h+=`<path d="M${B[0]} ${B[1]}L${C[0]} ${C[1]}M${C[0]-dy*15} ${C[1]+dx*15}L${C[0]+dy*15} ${C[1]-dx*15}" stroke="#1B2A4A" stroke-width="5" stroke-linecap="round"/>`}
+    if(step.ball&&step.ball!==p.ball){
+      const A=F(where(p,p.ball)),B=F(where(s,s.ball));
+      if(step.bounce){const M=[(A[0]+B[0])/2-14,(A[1]+B[1])/2+18],a=toward(A,M,20),b=toward(B,M,24);
+        h+=`<path d="M${a[0]} ${a[1]}L${M[0]} ${M[1]}L${b[0]} ${b[1]}" fill="none" stroke="#fff" stroke-width="3.5" stroke-dasharray="9 7" marker-end="url(#w${id})"/><circle cx="${M[0]}" cy="${M[1]}" r="4" fill="#fff"/>`}
+      else{const a=toward(A,B,22),b=toward(B,A,26);h+=`<path d="M${a[0]} ${a[1]}L${b[0]} ${b[1]}" fill="none" stroke="#fff" stroke-width="3.5" stroke-dasharray="9 7" marker-end="url(#w${id})"/>`}
+    }
+  }
+  /* other team */
+  for(const k in pos.them){const[x,y]=F(pos.them[k]);
+    h+=play.role==='def'?`<circle cx="${x}" cy="${y}" r="17" fill="#2A3A66" stroke="#fff" stroke-width="2"/>`
+      :`<text x="${x}" y="${y+10}" text-anchor="middle" font-family="Archivo Black,sans-serif" font-size="30" fill="#D63B40">X</text>`}
+  /* us */
+  for(const k in pos.us){const[x,y]=F(pos.us[k]);const nm=names[k]||'';
+    h+=`<circle cx="${x}" cy="${y}" r="19" fill="#FFC93C" stroke="#1B2A4A" stroke-width="3"/><text x="${x}" y="${y+7}" text-anchor="middle" font-family="Archivo Black,sans-serif" font-size="19" fill="#1B2A4A">${k}</text>`;
+    if(nm&&SHOWNAMES){const tx=clamp(x,40,460),ty=y>420?y-28:y+38;h+=`<text x="${tx}" y="${ty}" text-anchor="middle" font-family="Archivo,sans-serif" font-weight="800" font-size="16" fill="#fff" stroke="#1B2A4A" stroke-width="4" paint-order="stroke">${esc(nm.slice(0,9))}</text>`}
+  }
+  /* ball */
+  let bp;
+  const passing=i>0&&step.ball&&step.ball!==p.ball;
+  const cur=key=>pos.us[key]||pos.them[key];
+  if(passing){const tb=clamp((t-.3)/.6,0,1);
+    if(tb<=0)bp=cur(p.ball).map((v,j)=>v+(j?-15:15));
+    else if(tb>=1)bp=cur(s.ball).map((v,j)=>v+(j?-15:15));
+    else{const A=p.us[p.ball]||p.them[p.ball],B=cur(s.ball);bp=[A[0]+(B[0]-A[0])*tb,A[1]+(B[1]-A[1])*tb]}}
+  else bp=cur(s.ball).map((v,j)=>v+(j?-15:15));
+  const[bx,by]=F(bp);
+  h+=`<circle cx="${bx}" cy="${by}" r="9" fill="#F08C2B" stroke="#5A2A00" stroke-width="2"/><path d="M${bx-9} ${by}H${bx+9}M${bx} ${by-9}V${by+9}" stroke="#5A2A00" stroke-width="1.5"/>`;
+  svg.innerHTML=h;
+}
+
+/* ---------- play card ---------- */
+const SHOWNAMES=false;
+const RM=matchMedia('(prefers-reduced-motion: reduce)');
+function lineupNames(src){
+  const sh=src==='num'?null:S.shifts[src==='cur'?S.cur:+src];
+  const o={};if(sh)for(const k in sh)o[k]=pname(sh[k]);return o;
+}
+function mountPlay(el,play,names,extra=''){
+  const n=++svgN,ST=states(play);let i=0,tok=0;
+  el.innerHTML=`<article class="play"><div class="phead"><h3>${esc(play.name)}</h3><span class="tag ${play.role==='def'?'def':''}">${esc(play.tag)}</span>${extra}</div>
+  <p>${esc(play.idea)}</p>
+  <div class="field"><svg viewBox="0 -40 500 510" data-n="${n}" role="img" aria-label="${esc(play.name)} diagram"></svg></div>
+  <div class="dots">${play.steps.map(()=>'<i></i>').join('')}</div>
+  <div class="cap" aria-live="polite"><span class="sn"></span><b></b><p></p></div>
+  <div class="ctl"><button type="button" class="btn" data-a="back" aria-label="Previous step">◀ Back</button><button type="button" class="btn solid" data-a="play">▶ Play</button><button type="button" class="btn" data-a="next" aria-label="Next step">Next ▶</button><button type="button" class="btn" data-a="flip" aria-pressed="false">Flip ↔</button></div></article>`;
+  const svg=el.querySelector('svg'),cap=el.querySelector('.cap'),dots=el.querySelectorAll('.dots i'),fb=el.querySelector('[data-a=flip]'),pb=el.querySelector('[data-a=play]');
+  const flip=()=>!!S.flip[play.id];
+  function caption(){const st=play.steps[i];cap.querySelector('.sn').textContent=`Step ${i+1} of ${play.steps.length}`;cap.querySelector('b').textContent=st.t;cap.querySelector('p').textContent=st.say;
+    dots.forEach((d,j)=>d.classList.toggle('on',j<=i));fb.setAttribute('aria-pressed',flip());pb.textContent=i===play.steps.length-1?'⟲ Again':'▶ Play'}
+  function show(){draw(svg,play,ST,i,1,names,flip());caption()}
+  function anim(j){return new Promise(res=>{i=j;caption();const my=tok;
+    if(RM.matches||j===0){draw(svg,play,ST,j,1,names,flip());return setTimeout(res,RM.matches?700:0)}
+    const t0=performance.now(),D=1300;
+    const f=now=>{if(my!==tok)return res();const t=(now-t0)/D;draw(svg,play,ST,j,t,names,flip());t<1?requestAnimationFrame(f):res()};requestAnimationFrame(f)})}
+  async function run(from){const my=++tok;for(let j=from;j<play.steps.length;j++){await anim(j);if(my!==tok)return;await new Promise(r=>setTimeout(r,j===0?500:900));if(my!==tok)return}}
+  el.addEventListener('click',ev=>{const b=ev.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
+    if(a==='play'){if(i>=play.steps.length-1){i=0;show();run(1)}else run(i+1)}
+    if(a==='next'&&i<play.steps.length-1){tok++;anim(i+1)}
+    if(a==='back'&&i>0){tok++;i--;show()}
+    if(a==='flip'){S.flip[play.id]=!flip();save();tok++;show()}
+  });
+  show();
+}
+
+/* ---------- game day ---------- */
+function renderGD(){
+  fitShifts();const sh=S.shifts[S.cur]||{},n=nShifts();
+  const on=Object.values(sh),bench=S.roster.filter(p=>p.name.trim()&&!on.includes(p.id));
+  const nx=S.shifts[S.cur+1];let sub='';
+  if(nx){const nOn=Object.values(nx);const inn=nOn.filter(x=>!on.includes(x)).map(pname),out=on.filter(x=>!nOn.includes(x)).map(pname);
+    sub=inn.length?`<p class="subline">Next shift (${esc(label(S.cur+1))}): <b class="in">in ${esc(inn.join(', '))}</b> · <b>out ${esc(out.join(', '))}</b></p>`:`<p class="subline">Next shift: same five stay on.</p>`}
+  $('gd').innerHTML=`<div class="shbar" role="group" aria-label="Shifts">${Array.from({length:n},(_,i)=>`<button type="button" data-sh="${i}" aria-pressed="${i===S.cur}">${esc(label(i))}</button>`).join('')}</div>
+  <div class="card"><h3>On the court · ${esc(label(S.cur))}</h3>
+  <div class="lineup">${[1,2,3,4,5].map(k=>{const nm=pname(sh[k]);return`<div class="pos"><span class="pb">${k}</span><div>${nm?`<b>${esc(nm)}</b>`:'<b class="unset">Not set</b>'}<small>${POS[k]}</small></div></div>`}).join('')}</div>
+  <div class="bench"><span class="lab">Bench</span>${bench.length?bench.map(p=>`<span class="chip">${esc(p.name)}</span>`).join(''):'<span class="chip ok">Nobody</span>'}</div>
+  ${sub}
+  ${S.cur<n-1?`<button type="button" class="btn gold wide" id="nextSh" style="margin-top:12px">Next shift → ${esc(label(S.cur+1))}</button>`:''}</div>
+  ${[['Offense',allPlays().filter(p=>p.role!=='def'&&p.kind!=='inb')],['Inbounds',allPlays().filter(p=>p.kind==='inb')],['Defense',allPlays().filter(p=>p.role==='def')]].filter(g=>g[1].length).map(([g,l])=>`<h3 class="callhead">${g}</h3>
+  <div class="pgrid">${l.map(p=>`<button type="button" data-play="${p.id}" class="${p.role==='def'?'def':''}">${esc(p.name)}<span>${esc(p.tag)}</span></button>`).join('')}</div>`).join('')}
+  ${S.sample?'<p class="sample">Showing sample names. Put your roster in Game plan.</p>':''}`;
+}
+$('gd').addEventListener('click',e=>{
+  const b=e.target.closest('[data-sh]');if(b){S.cur=+b.dataset.sh;save();renderGD();return}
+  if(e.target.id==='nextSh'){S.cur++;save();renderGD();scrollTo({top:0,behavior:'smooth'});return}
+  const pl=e.target.closest('[data-play]');if(pl)openPlay(pl.dataset.play);
+});
+let lastFocus=null;
+function openPlay(id){lastFocus=document.activeElement;mountPlay($('mBody'),allPlays().find(p=>p.id===id),lineupNames('cur'));$('modal').hidden=false;$('mClose').focus()}
+function closePlay(){$('modal').hidden=true;$('mBody').innerHTML='';lastFocus&&lastFocus.focus()}
+$('mClose').onclick=closePlay;
+$('modal').addEventListener('click',e=>{if(e.target.id==='modal')closePlay()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('modal').hidden)closePlay()});
+
+/* ---------- game plan ---------- */
+const SPOTS=[['any','Any spot'],['guard','Guard (1)'],['wing','Wing (2/3)'],['post','Post (4/5)']];
+function renderRoster(){
+  $('sampleNote').hidden=!S.sample;
+  $('roster').innerHTML=S.roster.map((p,i)=>`<div class="prow" data-id="${p.id}"><span class="jn">${i+1}</span>
+  <input class="tin" data-f="name" value="${esc(p.name)}" placeholder="First name" aria-label="Player ${i+1} name">
+  <select class="tin" data-f="spot" aria-label="Best spot for player ${i+1}">${SPOTS.map(([v,t])=>`<option value="${v}" ${p.spot===v?'selected':''}>${t}</option>`).join('')}</select>
+  <button type="button" class="x" data-del aria-label="Remove player ${i+1}">✕</button></div>`).join('');
+}
+function renderTally(){
+  const c={};S.shifts.forEach(sh=>Object.values(sh).forEach(id=>c[id]=(c[id]||0)+1));
+  $('tally').innerHTML=S.roster.filter(p=>p.name.trim()).map(p=>`<span class="chip ok">${esc(p.name)} × ${c[p.id]||0}</span>`).join('')||'<span class="chip">Add players</span>';
+}
+function renderShifts(){
+  fitShifts();
+  const opts=sel=>`<option value="">—</option>`+S.roster.filter(p=>p.name.trim()).map(p=>`<option value="${p.id}" ${p.id===sel?'selected':''}>${esc(p.name)}</option>`).join('');
+  $('shifts').innerHTML=S.shifts.map((sh,i)=>{const ids=Object.values(sh).filter(Boolean);const dup=ids.length!==new Set(ids).size;
+    return`<div class="card scard"><h3>${esc(label(i))}</h3><div class="slots">${[1,2,3,4,5].map(k=>`<div><label for="s${i}_${k}"><b>${k}</b> · ${POS[k]}</label><select class="tin" id="s${i}_${k}" data-s="${i}" data-k="${k}">${opts(sh[k])}</select></div>`).join('')}</div>${dup?'<p class="hint">Someone is in two spots this shift.</p>':''}</div>`}).join('');
+}
+function renderPlan(){$('fmtP').value=S.periods;$('fmtS').value=S.per;renderRoster();renderTally();renderShifts();$('undo').hidden=!undoShifts}
+$('roster').addEventListener('input',e=>{const r=e.target.closest('[data-id]');if(!r)return;const p=S.roster.find(x=>x.id===r.dataset.id);p[e.target.dataset.f]=e.target.value;S.sample=false;$('sampleNote').hidden=true;save()});
+$('roster').addEventListener('change',()=>{renderTally();renderShifts()});
+$('roster').addEventListener('click',e=>{if(!e.target.closest('[data-del]'))return;const id=e.target.closest('[data-id]').dataset.id;
+  S.roster=S.roster.filter(p=>p.id!==id);S.shifts.forEach(sh=>{for(const k in sh)if(sh[k]===id)delete sh[k]});save();renderPlan()});
+$('addP').onclick=()=>{S.roster.push(mk('','any'));save();renderRoster();const ins=$('roster').querySelectorAll('input');ins[ins.length-1].focus()};
+$('fmtP').onchange=e=>{S.periods=+e.target.value;fitShifts();save();renderPlan()};
+$('fmtS').onchange=e=>{S.per=+e.target.value;fitShifts();save();renderPlan()};
+$('auto').onclick=()=>{const prev=JSON.parse(JSON.stringify(S.shifts));if(autoRotate()){undoShifts=prev;S.cur=0;$('autoHint').hidden=true}else{S.shifts=prev;$('autoHint').hidden=false}save();renderPlan()};
+$('undo').onclick=()=>{if(undoShifts){S.shifts=undoShifts;undoShifts=null;save();renderPlan()}};
+$('shifts').addEventListener('change',e=>{const t=e.target;if(t.dataset.s==null)return;const sh=S.shifts[+t.dataset.s];if(t.value)sh[t.dataset.k]=t.value;else delete sh[t.dataset.k];save();renderTally();renderShifts();$(t.id).focus()});
+const enc=o=>'CCH1.'+btoa(unescape(encodeURIComponent(JSON.stringify(o))));
+$('copyCode').onclick=async()=>{const code=enc({roster:S.roster,periods:S.periods,per:S.per,shifts:S.shifts,flip:S.flip,custom:S.custom});const out=$('codeOut'),msg=$('codeMsg');out.value=code;out.hidden=false;
+  try{await navigator.clipboard.writeText(code);msg.textContent='Copied. Paste it somewhere safe.'}catch(e){out.select();msg.textContent='Select the code above and copy it.'}msg.hidden=false};
+$('codeGo').onclick=()=>{const v=$('codeIn').value.trim(),msg=$('codeMsg');
+  try{const o=JSON.parse(decodeURIComponent(escape(atob(v.replace(/^CCH1\./,'')))));if(!Array.isArray(o.roster))throw 0;
+    Object.assign(S,{roster:o.roster,periods:o.periods||4,per:o.per||2,shifts:o.shifts||[],flip:o.flip||{},custom:o.custom||S.custom||[],sample:false,cur:0});
+    uid=1+Math.max(0,...S.roster.map(p=>+String(p.id).slice(1)||0));save();renderPlan();msg.textContent='Team loaded.'}
+  catch(e){msg.textContent='That code didn’t work. Check you copied all of it.'}msg.hidden=false};
+let resetArmed=false;
+$('reset').onclick=e=>{if(!resetArmed){resetArmed=true;e.target.textContent='Tap again to erase everything';setTimeout(()=>{resetArmed=false;e.target.textContent='Reset roster & shifts'},4000);return}
+  resetArmed=false;S={...fresh(),roster:[mk('','any')],sample:false,tab:'gameplan',custom:S.custom};fitShifts();save();renderPlan();e.target.textContent='Reset roster & shifts'};
+
+/* ---------- playbook ---------- */
+function renderBook(){
+  fitShifts();const sel=$('nameSrc');
+  sel.innerHTML=`<option value="cur">Current shift (${esc(label(S.cur))})</option>`+S.shifts.map((_,i)=>`<option value="${i}">${esc(label(i))}</option>`).join('')+`<option value="num">Numbers only</option>`;
+  sel.value=S.src??'cur';if(sel.value!==String(S.src))sel.value='cur';
+  const view=S.bookView==='create'?'create':'plays';
+  document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.view===view));
+  $('viewPlays').hidden=view!=='plays';$('viewCreate').hidden=view!=='create';
+  if(view==='create'){if(!E)newPlay(S.tab==='defense'?'23':'5out');renderEd();return}
+  const host=$('plays');host.innerHTML='';
+  const role=S.tab==='defense'?'def':'off';
+  $('bookLede').innerHTML=role==='def'?'Our defenses, step by step. Tap <b>Play</b> and watch everyone slide with the ball. Draw your own in <b>Create</b>.':'Every play runs step by step. Hand the phone over and tap <b>Play</b>. <b>Flip ↔</b> runs it to the other side. Draw your own in <b>Create</b>.';
+  const groups=role==='def'?[['Defense',PLAYS.filter(p=>p.role==='def')]]:[['Half court',PLAYS.filter(p=>p.role==='off'&&p.kind!=='inb')],['Inbounds',PLAYS.filter(p=>p.kind==='inb')]];
+  groups.forEach(([g,list])=>{const h=document.createElement('h3');h.className='callhead';h.textContent=g;host.appendChild(h);
+    const box=document.createElement('div');box.className='pcol';host.appendChild(box);
+    list.forEach(p=>{const d=document.createElement('div');box.appendChild(d);mountPlay(d,p,lineupNames(sel.value))})});
+  const mineList=S.custom.filter(p=>(p.role||'off')===role);
+  $('mineHead').textContent=role==='def'?'Your defenses':'Your plays';
+  const mine=$('mine');mine.innerHTML='';
+  if(!mineList.length)mine.innerHTML='<p class="empty">Nothing of your own yet. Tap ✏ Create to draw one.</p>';
+  mineList.forEach(p=>{const d=document.createElement('div');mine.appendChild(d);
+    mountPlay(d,p,lineupNames(sel.value),`<span class="mini"><button type="button" class="btn" data-edit="${p.id}">✎ Edit</button><button type="button" class="btn warn" data-delp="${p.id}">Delete</button></span>`)});
+}
+$('nameSrc').onchange=e=>{S.src=e.target.value;save();renderBook()};
+document.querySelector('.seg').addEventListener('click',e=>{const b=e.target.closest('[data-view]');if(!b)return;S.bookView=b.dataset.view;save();renderBook()});
+let delArm=null;
+$('mine').addEventListener('click',e=>{
+  const ed=e.target.closest('[data-edit]');if(ed){const p=S.custom.find(x=>x.id===ed.dataset.edit);E={play:JSON.parse(JSON.stringify(p)),i:0,sel:null,mode:'move',id:p.id,hist:[]};S.bookView='create';save();renderBook();scrollTo({top:0});return}
+  const del=e.target.closest('[data-delp]');if(!del)return;
+  if(delArm!==del.dataset.delp){delArm=del.dataset.delp;del.textContent='Tap to confirm';setTimeout(()=>{if(delArm===del.dataset.delp){delArm=null;del.textContent='Delete'}},4000);return}
+  S.custom=S.custom.filter(x=>x.id!==delArm);delete S.flip[delArm];delArm=null;save();renderBook()});
+
+/* ---------- play creator ---------- */
+const TEMPL={
+  '5out':{label:'5 out (spread)',role:'off',us:{1:[250,340],2:[410,240],3:[90,240],4:[472,40],5:[28,40]},them:{},ball:'1'},
+  '4out':{label:'4 out, 1 in',role:'off',us:{1:[180,340],2:[320,340],3:[60,190],4:[440,190],5:[350,110]},them:{},ball:'1'},
+  '131':{label:'1-3-1',role:'off',us:{1:[250,340],2:[410,250],3:[90,250],4:[250,212],5:[140,40]},them:{},ball:'1'},
+  'inbound':{label:'Baseline inbound',role:'off',us:{1:[300,-20],2:[150,120],3:[350,120],4:[170,200],5:[330,200]},them:{},ball:'1'},
+  '23':{label:'2-3 zone (defense)',role:'def',us:{1:[190,255],2:[310,255],3:[110,115],4:[390,115],5:[250,90]},them:{a:[250,360],b:[425,240],c:[75,240],d:[455,55],e:[45,55]},ball:'a'},
+  'man':{label:'Player-to-player (defense)',role:'def',us:{1:[250,300],2:[395,215],3:[105,215],4:[420,80],5:[80,80]},them:{a:[250,350],b:[425,240],c:[75,240],d:[455,55],e:[45,55]},ball:'a'}
+};
+let E=null,newArm=false;
+function newPlay(key='5out'){
+  let src=TEMPL[key],cp=PLAYS.find(p=>p.id===key)||S.custom.find(p=>p.id===key);
+  if(cp)src={role:cp.role,us:states(cp)[0].s.us,them:states(cp)[0].s.them,ball:cp.ball};
+  E={id:null,i:0,sel:null,mode:'move',hist:[],start:key,
+     play:{id:'',name:'',tag:'',role:src.role,idea:'',us:JSON.parse(JSON.stringify(src.us)),them:JSON.parse(JSON.stringify(src.them)),ball:src.ball,steps:[{t:'Set up',say:''}]}};
+}
+const snap=()=>{E.hist.push(JSON.stringify(E.play));if(E.hist.length>60)E.hist.shift()};
+function edPos(){return states(E.play)[E.i].s}
+function renderEd(){
+  const P=E.play,st=P.steps[E.i],n=P.steps.length,sel=E.sel;
+  const moved=sel&&E.i>0&&st[sel.side]&&st[sel.side][sel.k];
+  const scr=moved&&(st.screen||[]).includes(sel.k),drb=moved&&(st.dribble||[]).includes(sel.k);
+  const hint=E.mode==='pass'?'Tap the player who catches the pass.'
+    :sel?`${sel.side==='us'?'Player '+sel.k:'That player'} is picked. Tap the court where ${E.i===0?'they start':'they go'}.`
+    :E.i===0?'Step 1 is where everyone starts. Tap a player, then tap a new spot.':'Tap a player, then tap where they run.';
+  const otherLab=P.role==='def'?'their player':'defender';
+  $('viewCreate').innerHTML=`<div class="card ed">
+  <h3>${E.id?'Edit play':'New play'}</h3>
+  <label class="flab" for="edName">Play name</label><input class="tin" id="edName" value="${esc(P.name)}" placeholder="What the kids will call it">
+  <label class="flab" for="edStart">Start from</label>
+  <div class="prow" style="margin:0"><select class="tin" id="edStart">
+    <optgroup label="Sets">${Object.entries(TEMPL).map(([k,v])=>`<option value="${k}" ${E.start===k?'selected':''}>${esc(v.label)}</option>`).join('')}</optgroup>
+    <optgroup label="Copy a play's start">${allPlays().map(p=>`<option value="${p.id}" ${E.start===p.id?'selected':''}>${esc(p.name)}</option>`).join('')}</optgroup>
+  </select><button type="button" class="btn" id="edNew" style="flex:0 0 auto">${newArm?'Tap to confirm':'Start over'}</button></div>
+  <div class="field" style="margin-top:14px"><svg id="edSvg" viewBox="0 -40 500 510" data-n="ed" role="img" aria-label="Play drawing court"></svg></div>
+  <p class="edhint" aria-live="polite">${hint}</p>
+  <div class="tools">
+    <button type="button" class="btn" id="edPass" aria-pressed="${E.mode==='pass'}">Pass the ball</button>
+    <button type="button" class="btn" id="edScr" aria-pressed="${!!scr}" ${moved&&sel.side==='us'?'':'disabled'}>Screen ┤</button>
+    <button type="button" class="btn" id="edDrb" aria-pressed="${!!drb}" ${moved&&sel.side==='us'?'':'disabled'}>Dribble ∿</button>
+    <button type="button" class="btn" id="edClr" ${moved?'':'disabled'}>Erase move</button>
+    <button type="button" class="btn" id="edUndo" ${E.hist.length?'':'disabled'}>↶ Undo</button>
+    <button type="button" class="btn" id="edAddX">+ Add ${otherLab}</button>
+    <button type="button" class="btn" id="edDelX" ${sel&&sel.side==='them'?'':'disabled'}>Remove ${otherLab}</button>
+  </div>
+  <div class="stepnav"><button type="button" class="btn" id="edPrev" aria-label="Previous step" ${E.i?'':'disabled'}>◀</button><b>Step ${E.i+1} of ${n}</b><button type="button" class="btn" id="edNext" aria-label="Next step" ${E.i<n-1?'':'disabled'}>▶</button></div>
+  <div class="row" style="margin-top:8px"><button type="button" class="btn gold" id="edAdd">+ Add a step</button><button type="button" class="btn warn" id="edDel" ${E.i?'':'disabled'}>Delete this step</button></div>
+  <label class="flab" for="edT">Step name</label><input class="tin" id="edT" value="${esc(st.t)}" placeholder="${E.i?'e.g. Pass and cut':'Set up'}">
+  <label class="flab" for="edSay">What to tell the kids</label><textarea class="tin" id="edSay" rows="2" placeholder="e.g. 1 passes to 2, then cuts to the basket.">${esc(st.say)}</textarea>
+  <label class="flab" for="edIdea">Big idea (one line)</label><input class="tin" id="edIdea" value="${esc(P.idea)}" placeholder="e.g. Pass, then go to the basket.">
+  <p class="hint" id="edErr" hidden></p>
+  <div class="row" style="margin-top:14px"><button type="button" class="btn solid" id="edSave">Save play</button><button type="button" class="btn" id="edCancel">${E.id?'Cancel':'Clear'}</button></div>
+  </div>`;
+  drawEd();
+}
+function drawEd(){
+  const svg=$('edSvg');draw(svg,E.play,states(E.play),E.i,1,lineupNames(S.src??'cur'),false);
+  if(E.sel){const s=edPos(),p=s[E.sel.side][E.sel.k];if(p)svg.insertAdjacentHTML('beforeend',`<circle cx="${p[0]}" cy="${p[1]}" r="27" fill="none" stroke="#FF5A5F" stroke-width="4" stroke-dasharray="6 5"/>`)}
+}
+function hit(pt){const s=edPos();let best=null,bd=30;
+  for(const side of['us','them'])for(const k in s[side]){const d=Math.hypot(s[side][k][0]-pt[0],s[side][k][1]-pt[1]);if(d<bd){bd=d;best={side,k}}}
+  return best}
+function svgPt(svg,ev){const r=svg.getBoundingClientRect();return[Math.round((ev.clientX-r.left)/r.width*500),Math.round((ev.clientY-r.top)/r.height*510-40)]}
+$('viewCreate').addEventListener('pointerdown',ev=>{
+  const svg=ev.target.closest('#edSvg');if(!svg)return;ev.preventDefault();
+  const pt=svgPt(svg,ev),h=hit(pt),P=E.play;
+  if(E.mode==='pass'){if(!h)return;snap();const prev=E.i?states(P)[E.i].p.ball:null;
+    if(E.i===0)P.ball=h.k;else{const st=P.steps[E.i];if(h.k===prev)delete st.ball;else st.ball=h.k}
+    E.mode='move';renderEd();return}
+  if(h){E.sel=(E.sel&&E.sel.side===h.side&&E.sel.k===h.k)?null:h;renderEd();return}
+  if(!E.sel)return;
+  snap();const q=[clamp(pt[0],22,478),clamp(pt[1],-22,452)];
+  if(E.i===0)P[E.sel.side][E.sel.k]=q;
+  else{const st=P.steps[E.i];(st[E.sel.side]=st[E.sel.side]||{})[E.sel.k]=q}
+  renderEd();
+});
+$('viewCreate').addEventListener('input',e=>{const P=E.play,t=e.target;
+  if(t.id==='edName')P.name=t.value;if(t.id==='edIdea')P.idea=t.value;
+  if(t.id==='edT')P.steps[E.i].t=t.value;if(t.id==='edSay')P.steps[E.i].say=t.value});
+$('viewCreate').addEventListener('change',e=>{if(e.target.id!=='edStart')return;const P=E.play;
+  const busy=P.steps.length>1||P.steps.some(s=>s.us||s.them||s.ball);
+  if(busy){newArm=true;E.pendingStart=e.target.value;renderEd();return}
+  const keep={name:P.name,idea:P.idea,id:E.id};newPlay(e.target.value);E.play.name=keep.name;E.play.idea=keep.idea;E.id=keep.id;renderEd()});
+$('viewCreate').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b||b.disabled)return;const P=E.play,st=P.steps[E.i];
+  switch(b.id){
+    case'edPass':E.mode=E.mode==='pass'?'move':'pass';E.sel=null;break;
+    case'edScr':{snap();const a=st.screen=st.screen||[];const j=a.indexOf(E.sel.k);j>-1?a.splice(j,1):a.push(E.sel.k);break}
+    case'edDrb':{snap();const a=st.dribble=st.dribble||[];const j=a.indexOf(E.sel.k);j>-1?a.splice(j,1):a.push(E.sel.k);break}
+    case'edClr':snap();delete st[E.sel.side][E.sel.k];if(st.screen)st.screen=st.screen.filter(k=>k!==E.sel.k);if(st.dribble)st.dribble=st.dribble.filter(k=>k!==E.sel.k);break;
+    case'edUndo':P.steps.length;E.play=JSON.parse(E.hist.pop());E.i=Math.min(E.i,E.play.steps.length-1);E.sel=null;break;
+    case'edAddX':{snap();const used=Object.keys(P.them),k='abcdefg'.split('').find(c=>!used.includes(c));if(!k)break;
+      const s=edPos(),base=P.role==='def'?[250,400]:[250,260];P.them[k]=[base[0]+used.length*12-24,base[1]];E.sel={side:'them',k};
+      if(E.i>0){P.them[k]=s.them[k]||P.them[k]}break}
+    case'edDelX':{const k=E.sel.k;const owns=P.ball===k||P.steps.some(x=>x.ball===k);
+      if(owns){$('edErr').textContent='That player has the ball in this play. Pass it to someone else first.';$('edErr').hidden=false;return}
+      snap();delete P.them[k];P.steps.forEach(x=>{if(x.them)delete x.them[k]});E.sel=null;break}
+    case'edPrev':E.i--;E.sel=null;E.mode='move';break;
+    case'edNext':E.i++;E.sel=null;E.mode='move';break;
+    case'edAdd':snap();P.steps.splice(E.i+1,0,{t:'',say:''});E.i++;E.sel=null;E.mode='move';break;
+    case'edDel':snap();P.steps.splice(E.i,1);E.i--;E.sel=null;break;
+    case'edNew':if(newArm){const keep={name:P.name,idea:P.idea,id:E.id};newPlay(E.pendingStart||E.start);E.play.name=keep.name;E.play.idea=keep.idea;E.id=keep.id;newArm=false}else{newArm=true;E.pendingStart=$('edStart').value;setTimeout(()=>{if(newArm){newArm=false;S.tab==='playbook'&&S.bookView==='create'&&renderEd()}},4000)}break;
+    case'edCancel':E=null;newArm=false;if(b.textContent==='Cancel'){S.bookView='plays';save();renderBook();return}newPlay(S.tab==='defense'?'23':'5out');break;
+    case'edSave':{
+      if(!P.name.trim()){$('edErr').textContent='Give the play a name first.';$('edErr').hidden=false;$('edName').focus();return}
+      if(P.steps.length<2){$('edErr').textContent='Add at least one step after the set up, so the play has something to show.';$('edErr').hidden=false;return}
+      P.steps.forEach((x,j)=>{if(!x.t.trim())x.t=j?'Step '+(j+1):'Set up';if(x.screen&&!x.screen.length)delete x.screen;if(x.dribble&&!x.dribble.length)delete x.dribble});
+      P.tag=P.role==='def'?'my defense':'my play';P.idea=P.idea.trim()||'Our own play.';
+      if(E.id){P.id=E.id;S.custom=S.custom.map(x=>x.id===E.id?P:x)}else{P.id='c'+Date.now().toString(36);S.custom.push(P)}
+      E=null;S.bookView='plays';save();renderBook();
+      const card=document.querySelector(`[data-edit="${P.id}"]`);card&&card.closest('.play').scrollIntoView({behavior:'smooth',block:'start'});return}
+    default:return;
+  }
+  renderEd();
+});
+
+/* ---------- court words ---------- */
+const HL='fill="rgba(255,201,60,.45)" stroke="#FFC93C" stroke-width="5"';
+const LN='fill="none" stroke="#FFC93C" stroke-width="10" stroke-linecap="round" opacity=".9"';
+const TERMS=[
+ {n:'Baseline',g:'court',pin:[440,0],hl:`<path d="M0 0H500" ${LN}/>`,d:'The line under the basket at the end of the court. Step on it with the ball and you’re out.',say:'“Run the baseline!”'},
+ {n:'Out of bounds',g:'court',pin:[340,-20],hl:`<rect y="-40" width="500" height="40" ${HL}/><rect x="-6" y="0" width="6" height="470" ${HL}/><rect x="500" y="0" width="6" height="470" ${HL}/>`,d:'Everything past the lines. If you or the ball touch it, the other team gets the ball. Inbound plays start here.',say:'“We’re taking it out of bounds. Run Box!”'},
+ {n:'Sideline',g:'court',pin:[12,380],hl:`<path d="M0 0V470M500 0V470" ${LN}/>`,d:'The long lines on each side of the court.',say:'“Don’t get trapped on the sideline.”'},
+ {n:'Basket',g:'court',pin:[292,56],hl:`<circle cx="250" cy="52" r="16" ${HL}/><path d="M215 38H285" ${LN}/>`,d:'The hoop and the backboard behind it. Shoot here!',say:'“Go to the basket!”'},
+ {n:'Lane (paint)',g:'court',pin:[250,128],hl:`<rect x="170" y="0" width="160" height="190" ${HL}/>`,d:'The painted box under the basket. Also called the key. On offense you can only stand in it for 3 seconds.',say:'“Get out of the lane! 3 seconds!”'},
+ {n:'Block',g:'court',pin:[150,62],hl:`<rect x="156" y="68" width="14" height="16" ${HL}/><rect x="330" y="68" width="14" height="16" ${HL}/>`,d:'The little marks on the sides of the lane, close to the basket. Posts start here.',say:'“4 and 5, start on the blocks.”'},
+ {n:'Post',g:'spot',pin:[146,76],hl:`<ellipse cx="146" cy="76" rx="30" ry="30" ${HL}/><ellipse cx="354" cy="76" rx="30" ry="30" ${HL}/>`,d:'Right on the block next to the lane, close to the basket. Our 4 and 5 live here. Catch it, turn and shoot.',say:'“Post up!”'},
+ {n:'Corner',g:'spot',pin:[24,88],hl:`<rect x="440" y="0" width="60" height="110" rx="10" ${HL}/><rect x="0" y="0" width="60" height="110" rx="10" ${HL}/>`,d:'Out where the baseline and the sideline meet, behind the 3-point line.',say:'“Clear out to the corner.”'},
+ {n:'Short corner',g:'spot',pin:[404,26],hl:`<ellipse cx="100" cy="32" rx="34" ry="24" ${HL}/><ellipse cx="400" cy="32" rx="34" ry="24" ${HL}/>`,d:'Along the baseline, between the lane and the corner, inside the 3-point line.',say:'“5, slide to the short corner.”'},
+ {n:'Free throw line',g:'court',pin:[205,190],hl:`<path d="M170 190H330" ${LN}/>`,d:'The line at the top of the lane. Free throws are shot from here.',say:'“Line up on the free throw line.”'},
+ {n:'Elbow (high post)',g:'spot',pin:[330,190],hl:`<circle cx="170" cy="190" r="26" ${HL}/><circle cx="330" cy="190" r="26" ${HL}/>`,d:'Where the free throw line meets the lane. It looks like a bent elbow. Also called the high post: a post who steps up here is “flashing high.”',say:'“4, flash to the elbow!”'},
+ {n:'3-point line',g:'court',pin:[90,203],hl:`<path d="M40 0L40 118A220 220 0 0 0 460 118L460 0" ${LN}/>`,d:'The big curved line. A shot from behind it counts for 3 points.',say:'“Space out on the 3-point line.”'},
+ {n:'Wing',g:'spot',pin:[432,262],hl:`<ellipse cx="420" cy="240" rx="52" ry="44" ${HL}/><ellipse cx="80" cy="240" rx="52" ry="44" ${HL}/>`,d:'The spots on each side, out by the 3-point line, about even with the free throw line.',say:'“2 and 3, get to the wings.”'},
+ {n:'Slot',g:'spot',pin:[150,300],hl:`<ellipse cx="160" cy="282" rx="40" ry="32" ${HL}/><ellipse cx="340" cy="282" rx="40" ry="32" ${HL}/>`,d:'Between the top of the key and the wing, out on the 3-point line, even with the elbow.',say:'“2, start in the slot.”'},
+ {n:'Top of the key',g:'spot',pin:[250,330],hl:`<ellipse cx="250" cy="330" rx="54" ry="36" ${HL}/>`,d:'Straight out from the basket, just past the 3-point line. The point guard usually starts here.',say:'“1, bring it to the top of the key.”'},
+ {n:'Half court',g:'court',pin:[420,456],hl:`<path d="M0 470H500" ${LN}/><path d="M190 470A60 60 0 0 1 310 470" ${LN}/>`,d:'The line across the middle of the court, with the center circle on it. Once you bring the ball past it, you can’t go back.',say:'“Get it past half court!”'}
+];
+let csel=-1,quiz=null,cgrp='spot';
+const vis=()=>TERMS.map((t,i)=>i).filter(i=>TERMS[i].g===cgrp);
+const BLOCKS='<rect x="160" y="70" width="10" height="12" fill="#7A4A1C"/><rect x="330" y="70" width="10" height="12" fill="#7A4A1C"/>';
+function renderCourt(){
+  const svg=$('courtSvg');let h=COURT;
+  if(csel>-1&&!quiz)h+=TERMS[csel].hl;
+  if(quiz&&quiz.shown!=null)h+=TERMS[quiz.shown].hl;
+  vis().forEach((i,vi)=>{const t=TERMS[i];const[x,y]=t.pin,on=i===csel&&!quiz;const fb=quiz&&quiz.fb;
+    const fill=fb&&i===quiz.ask?'#1E9E57':fb&&!fb.ok&&i===fb.i?'#D6303A':on?'#FF5A5F':'#1B2A4A';const lab=fb&&i===quiz.ask?'✓':fb&&!fb.ok&&i===fb.i?'✗':quiz?'?':vi+1;
+    h+=`<g data-t="${i}"><circle cx="${x}" cy="${y}" r="${fill!=='#1B2A4A'&&quiz?20:16}" fill="${fill}" stroke="#FFC93C" stroke-width="2.5"/><text x="${x}" y="${y+(fill!=='#1B2A4A'&&quiz?7:5)}" text-anchor="middle" font-family="Archivo Black,sans-serif" font-size="${fill!=='#1B2A4A'&&quiz?20:13}" fill="#fff">${lab}</text></g>`});
+  svg.innerHTML=h;
+  const t=TERMS[csel];
+  $('cinfo').innerHTML=quiz?(quiz.msg||''):t?`<b>${esc(t.n)}</b><p>${esc(t.d)}</p><p class="say">Coach says: ${esc(t.say)}</p>`:`<p class="say">${cgrp==='spot'?'Player spots are places you stand or run to. Tap a number to see what it\u2019s called.':'Court parts are the lines and painted areas. Tap a number to see what it\u2019s called.'}</p>`;
+  $('terms').innerHTML=vis().map((i,vi)=>`<button type="button" data-t="${i}" aria-pressed="${i===csel&&!quiz}"><i>${vi+1}</i>${esc(TERMS[i].n)}</button>`).join('');
+  document.querySelectorAll('#cgrp [data-g]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.g===cgrp));
+  $('terms').hidden=!!quiz;
+  $('quizQ').textContent=quiz?'Quiz time':(cgrp==='spot'?'Player spots':'Court parts');
+  const qa=$('quizAsk');qa.hidden=!quiz;if(quiz){const k=`${quiz.ask}-${quiz.tries}`;if(qa.dataset.k!==k){qa.dataset.k=k;qa.innerHTML=`<small>Tap the spot for</small><b>${esc(TERMS[quiz.ask].n)}</b>`;qa.style.animation='none';void qa.offsetWidth;qa.style.animation=''}}
+  $('quizSc').innerHTML=quiz?`${quiz.right} of ${quiz.tries} right${quiz.streak>2?`<span class="streak">${quiz.streak} in a row!</span>`:''}`:'';$('sndBtn').hidden=!quiz;
+  $('quizBtn').textContent=quiz?'Stop quiz':'Quiz me';
+}
+function nextQ(){const V=vis();let a;do{a=V[Math.floor(Math.random()*V.length)]}while(quiz&&a===quiz.ask&&V.length>1);quiz.ask=a;quiz.shown=null;quiz.fb=null;quiz.msg='<p class="say">Tap the right spot on the court.</p>'}
+let actx=null,snd=true;
+function beep(ok){if(!snd)return;try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();const t=actx.currentTime;
+  const notes=ok?[[660,0],[880,.12],[1320,.24]]:[[180,0],[140,.18]];
+  notes.forEach(([f,d])=>{const o=actx.createOscillator(),g=actx.createGain();o.type=ok?'triangle':'sawtooth';o.frequency.value=f;g.gain.setValueAtTime(.0001,t+d);g.gain.exponentialRampToValueAtTime(ok?.25:.18,t+d+.02);g.gain.exponentialRampToValueAtTime(.0001,t+d+(ok?.22:.34));o.connect(g).connect(actx.destination);o.start(t+d);o.stop(t+d+.4)})}catch(e){}}
+const CHECK='<svg width="56" height="56" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="#1E9E57" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const CROSS='<svg width="56" height="56" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="#D6303A" stroke-width="3.5" stroke-linecap="round"/></svg>';
+function pick(i){
+  if(!quiz){csel=csel===i?-1:i;renderCourt();return}
+  if(quiz.wait)return;
+  quiz.tries++;const ok=i===quiz.ask,name=TERMS[quiz.ask].n.toLowerCase();
+  if(ok){quiz.right++;quiz.streak=(quiz.streak||0)+1}else quiz.streak=0;
+  quiz.fb={ok,i};quiz.shown=quiz.ask;
+  quiz.msg=ok?`<b class="fb-ok fbbig">Yes! That’s the ${esc(name)}.</b>`:`<b class="fb-no fbbig">Not quite.</b><p>You tapped the ${esc(TERMS[i].n.toLowerCase())}. The ${esc(name)} is the green one.</p>`;
+  quiz.wait=true;renderCourt();beep(ok);
+  const bu=$('burst'),fd=$('courtField');
+  bu.className='burst '+(ok?'ok':'no');bu.innerHTML=`<span class="mark">${ok?CHECK:CROSS}</span><span class="big">${ok?(quiz.streak>2?'ON FIRE!':'YES!'):'NOPE!'}</span><span class="sub">${ok?`That’s the ${esc(name)}`:`That’s the ${esc(TERMS[i].n.toLowerCase())}`}</span>`;bu.hidden=false;
+  fd.classList.remove('shake','flashok','flashno');void fd.offsetWidth;fd.classList.add(ok?'flashok':'flashno');if(!ok)fd.classList.add('shake');
+  if(navigator.vibrate&&!ok)try{navigator.vibrate(200)}catch(e){}
+  setTimeout(()=>{bu.hidden=true},ok?1000:1300);
+  setTimeout(()=>{fd.classList.remove('shake','flashok','flashno');if(!quiz)return;quiz.wait=false;nextQ();renderCourt()},ok?1500:3200);
+}
+$('cgrp').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(!b||b.dataset.g===cgrp)return;cgrp=b.dataset.g;csel=-1;$('burst').hidden=true;if(quiz){quiz={right:0,tries:0};nextQ()}renderCourt()});
+$('sndBtn').onclick=e=>{snd=!snd;e.target.setAttribute('aria-pressed',snd);e.target.textContent=snd?'Sound on':'Sound off'};
+$('courtSvg').addEventListener('click',e=>{const g=e.target.closest('[data-t]');if(g)pick(+g.dataset.t)});
+$('terms').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b)pick(+b.dataset.t)});
+$('quizBtn').onclick=()=>{if(quiz){quiz=null;$('burst').hidden=true}else{quiz={right:0,tries:0};csel=-1;nextQ()}renderCourt()};
+
+/* ---------- tabs ---------- */
+const R={gameday:renderGD,gameplan:renderPlan,offense:renderBook,defense:renderBook,court:renderCourt};
+const PANEL={offense:'playbook',defense:'playbook'};
+function go(tab){if(!R[tab])tab='gameday';S.tab=tab;save();
+  document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===tab));
+  if(PANEL[tab]&&E&&E.play.role!==(tab==='defense'?'def':'off')&&!E.id&&E.play.steps.length<2)E=null;
+  document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('on',p.id===(PANEL[tab]||tab)));R[tab]()}
+document.querySelector('nav').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b)go(b.dataset.tab)});
+fitShifts();go(S.tab==='playbook'?'offense':(S.tab||'gameday'));
+/* offline support when hosted (no-op on file:// and in the claude.ai preview) */
+if('serviceWorker' in navigator&&location.protocol==='https:'&&/github\.io$/.test(location.hostname)){try{navigator.serviceWorker.register('../sw.js').catch(()=>{})}catch(e){}}
+}
+</script>
+</body>
+</html>
