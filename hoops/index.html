@@ -382,6 +382,19 @@ const PLAYS=[
    {t:"Ball to the other corner",say:"3 runs out to the corner. 5 slides over to guard the block. 1 drops down between the ball and the wing. 2 stays in the middle. 4 guards the far block.",ball:'e',us:{3:[70,82],5:[170,96],4:[295,95],1:[135,185],2:[245,215]}},
    {t:"Back to the top",say:"Ball goes back to the top. Everybody sprints home. Hands up!",ball:'a',us:{1:[190,255],2:[310,255],3:[110,115],4:[390,115],5:[250,90]}}
   ]},
+ {id:'z131',name:'1-3-1 Zone',tag:'defense',role:'def',idea:"One at the top, three across the middle, one under the basket. Everyone slides with the ball.",
+  us:{1:[250,295],2:[110,165],5:[250,150],3:[390,165],4:[250,86]},
+  them:{a:[250,360],b:[425,240],c:[75,240],d:[455,55],e:[45,55]},ball:'a',
+  steps:[
+   {t:"Home spots",say:"1 at the top, guarding the ball. 2 and 3 on the wings, 5 in the middle of the lane, just below the free throw line, 4 under the basket. Hands up!"},
+   {t:"Ball to the wing",say:"Trap! 3 runs out on the baseline side of the ball, 1 slides over along the 3-point line to close the gap. Arms out, don\u2019t foul. 5 slides toward the ball, 4 slides to the ball-side block, 2 sinks into the middle.",ball:'b',us:{3:[410,200],1:[372,238],5:[295,145],4:[355,92],2:[200,138]}},
+   {t:"Ball to the corner",say:"Trap in the corner! 4 runs out on the baseline side, 3 comes down on the wing side. 5 slides in front of the basket. 2 slides to the far block. 1 stays on the 3-point line to stop the pass back out.",ball:'d',us:{4:[425,22],3:[440,100],5:[288,112],2:[182,92],1:[392,214]}},
+   {t:"Back to the wing",say:"Ball comes back out to the wing. Trap it again: 3 on the baseline side, 1 along the 3-point line. 4 drops back under, everyone slides back.",ball:'b',us:{3:[410,200],1:[372,238],5:[295,145],4:[355,92],2:[200,138]}},
+   {t:"Back to the top",say:"Ball goes back out to the top. Everybody sprints back home.",ball:'a',us:{1:[250,295],2:[110,165],5:[250,150],3:[390,165],4:[250,86]}},
+   {t:"Ball to the other wing",say:"Same thing the other way. Trap! 2 on the baseline side of the ball, 1 slides over along the 3-point line. 5 and 4 slide to the ball side, 3 sinks into the middle.",ball:'c',us:{2:[90,200],1:[128,238],5:[205,145],4:[145,92],3:[300,138]}},
+   {t:"Ball to the other corner",say:"Trap in the corner! 4 runs out on the baseline side, 2 comes down on the wing side. 5 slides in front of the basket. 3 slides to the far block. 1 stays on the 3-point line to stop the pass back out.",ball:'e',us:{4:[75,22],2:[60,100],5:[212,112],3:[318,92],1:[108,214]}},
+   {t:"Back to the top",say:"Ball goes back to the top. Everybody home. Hands up!",ball:'a',us:{1:[250,295],2:[110,165],5:[250,150],3:[390,165],4:[250,86]}}
+  ]},
  {id:'box1',name:'Box-and-1',tag:'defense',role:'def',idea:'Four kids play a box zone. 1 guards their point guard everywhere they go.',
   us:{2:[182,240],3:[318,240],4:[155,98],5:[345,98],1:[250,318]},
   them:{a:[250,360],b:[425,240],c:[75,240],d:[455,55],e:[45,55]},ball:'a',
@@ -395,19 +408,6 @@ const PLAYS=[
    {t:'Point guard flashes',say:'The point guard flashes to the elbow to get open. 1 gets there first, on the ball side, hand in the passing lane. The box does not chase.',us:{1:[206,200,195,258]},them:{a:[164,200,150,272]}},
    {t:'Back to the wing',say:'Ball comes out of the corner to the wing. The box slides back. The point guard pops out to the top, and 1 follows.',ball:'b',us:{3:[388,235],2:[265,212],5:[402,112],4:[245,92],1:[250,322,215,265]},them:{a:[250,362,180,290]}},
    {t:'Back to the point guard',say:'The point guard catches it at the top. 1 is right there, arm\u2019s length. The box runs home. Repeat: 1 guards the point guard everywhere, the box guards the space.',ball:'a',us:{2:[182,240],3:[318,240],4:[155,98],5:[345,98]}}
-  ]},
- {id:'z131',name:'1-3-1 Zone',tag:'defense',role:'def',idea:"One at the top, three across the middle, one under the basket. Everyone slides with the ball.",
-  us:{1:[250,295],2:[110,165],5:[250,150],3:[390,165],4:[250,86]},
-  them:{a:[250,360],b:[425,240],c:[75,240],d:[455,55],e:[45,55]},ball:'a',
-  steps:[
-   {t:"Home spots",say:"1 at the top, guarding the ball. 2 and 3 on the wings, 5 in the middle of the lane, just below the free throw line, 4 under the basket. Hands up!"},
-   {t:"Ball to the wing",say:"Trap! 3 runs out on the baseline side of the ball, 1 slides over along the 3-point line to close the gap. Arms out, don\u2019t foul. 5 slides toward the ball, 4 slides to the ball-side block, 2 sinks into the middle.",ball:'b',us:{3:[410,200],1:[372,238],5:[295,145],4:[355,92],2:[200,138]}},
-   {t:"Ball to the corner",say:"Trap in the corner! 4 runs out on the baseline side, 3 comes down on the wing side. 5 slides in front of the basket. 2 slides to the far block. 1 stays on the 3-point line to stop the pass back out.",ball:'d',us:{4:[425,22],3:[440,100],5:[288,112],2:[182,92],1:[392,214]}},
-   {t:"Back to the wing",say:"Ball comes back out to the wing. Trap it again: 3 on the baseline side, 1 along the 3-point line. 4 drops back under, everyone slides back.",ball:'b',us:{3:[410,200],1:[372,238],5:[295,145],4:[355,92],2:[200,138]}},
-   {t:"Back to the top",say:"Ball goes back out to the top. Everybody sprints back home.",ball:'a',us:{1:[250,295],2:[110,165],5:[250,150],3:[390,165],4:[250,86]}},
-   {t:"Ball to the other wing",say:"Same thing the other way. Trap! 2 on the baseline side of the ball, 1 slides over along the 3-point line. 5 and 4 slide to the ball side, 3 sinks into the middle.",ball:'c',us:{2:[90,200],1:[128,238],5:[205,145],4:[145,92],3:[300,138]}},
-   {t:"Ball to the other corner",say:"Trap in the corner! 4 runs out on the baseline side, 2 comes down on the wing side. 5 slides in front of the basket. 3 slides to the far block. 1 stays on the 3-point line to stop the pass back out.",ball:'e',us:{4:[75,22],2:[60,100],5:[212,112],3:[318,92],1:[108,214]}},
-   {t:"Back to the top",say:"Ball goes back to the top. Everybody home. Hands up!",ball:'a',us:{1:[250,295],2:[110,165],5:[250,150],3:[390,165],4:[250,86]}}
   ]}
 ];
 
